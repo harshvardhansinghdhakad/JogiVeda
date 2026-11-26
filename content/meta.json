@@ -1,0 +1,78 @@
+{
+  "home": {
+    "title": "बालों का झड़ना बंद करें और जड़ों से नए बाल उगाएँ",
+    "description": "Ek baar lagao, baalon ke liye sampoorna samadhan."
+  },
+  "shop": {
+    "title": "Shop — Jogi Veda",
+    "description": "Saare Jogi Veda products — jo chahiye, wahi chuno. Har product par click karne se usi product ka page khulega. Abhi ek product live hai — aage naye products yahin judenge."
+  },
+  "product": {
+    "title": "Jogi Veda Natural Hair Oil — 100 ml",
+    "description": "Jogi Veda Natural Hair Oil — 100 ml, 18 prakritik jadi-bootiyon ke saath. ₹499 Fixed Rate, Free Delivery, COD available."
+  },
+  "about": {
+    "title": "About Us — Jogi Veda",
+    "description": "नमस्ते, मैं जितेंद्र जोगी हूँ। मैं एक खानदानी वैद्य परिवार से हूँ। हमारे परिवार को आयुर्वेद में कार्य करते हुए 300 वर्षों से अधिक समय हो गया है। मैं और मेरी पत्नी — हम दोनों मिलकर आयुर्वेद का कार्य करते हैं।"
+  },
+  "ingredients": {
+    "title": "18 जड़ी-बूटियाँ, एक ही समाधान",
+    "description": "Jogi Veda Natural Hair Oil me shamil 18 prakritik jadi-bootiyan — Gudhal, Amla, Aloe Vera, Kari Patta, Methi Dana, Bhringraj, Brahmi aur 2 secret herbs."
+  },
+  "howto": {
+    "title": "Kaise Lagayein — Champi Routine",
+    "description": "Tel ko halka garam karo. Ungliyon se jadon me gol-gol ghumate hue 5 minute champi karo. Naakhun nahi, ungliyon ke pore use karo."
+  },
+  "faq": {
+    "title": "Sawal-Jawab (FAQ)",
+    "description": "12 sawal, seedhe jawab. Jin cheezon ki jaankari abhi confirm nahi hai, wahan placeholder saaf dikhaya gaya hai — guess karke jawab nahi likha gaya."
+  },
+  "landing-hair-fall": {
+    "title": "Baal Jhadna Kam Karo — Jadon Se Mazboot Banao",
+    "description": "Jogi Veda Natural Hair Oil — 18 jadi-bootiyan, 100 ml. Jadon ko mazboot banane me sahayak."
+  },
+  "landing-dandruff": {
+    "title": "Dandruff Aur Rusi Me Faydemand — Jogi Veda",
+    "description": "Jogi Veda Natural Hair Oil — 18 jadi-bootiyan, 100 ml. Pack par likha hai — dandruff aur rusi me faydemand."
+  },
+  "landing-hair-growth": {
+    "title": "Ghane, Lambe, Mazboot Baal — 18 Jadi-Bootiyan",
+    "description": "Jogi Veda Natural Hair Oil — 18 jadi-bootiyan, 100 ml. Pack par likha hai — baalon ko ghana, lamba aur mazboot banaye, naye baal ugane me sahayak."
+  },
+  "landing-18-herbs": {
+    "title": "18 जड़ी-बूटियाँ, एक ही समाधान",
+    "description": "Jogi Veda Natural Hair Oil — 100 ml. Har ingredient sahi quantity me — Each ingredient with right quantity."
+  },
+  "landing-founder": {
+    "title": "Khandani Vaidya Jitendra Jogi Ka Jogi Veda",
+    "description": "Jogi Veda Natural Hair Oil — 18 jadi-bootiyan, 100 ml. Khandani vaidya parivar ka banaya tel — founder khud saamne hai."
+  },
+  "admin": {
+    "title": "Admin — Website, Orders, Products, Payments",
+    "description": "Ye Jogi Veda ka apna dedicated admin panel hai — Dashboard, Orders, Products, Customers aur Razorpay integration."
+  },
+  "account": {
+    "title": "Mera Account",
+    "description": "Order dekhne, address save karne aur fast checkout ke liye login / signup karo — Google ya Email se. Delivery Details par mobile number mandatory hai."
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Jogi Veda Contact — WhatsApp/Phone 9893658240, help@jogiveda.in, Indore (452010). 7 din me Free Delivery aur 3-day unopened return policy."
+  },
+  "blog": {
+    "title": "Hair Care",
+    "description": "Jogi Veda Natural Hair Oil — 100 ml"
+  },
+  "hair-fall-guide": {
+    "title": "Baal Jhadna Kam Kaise Karein",
+    "description": "Pack par likha hai — 18 jadi-bootiyan, Chemical Free, Silicone Free, Paraben Free, No Mineral Oil."
+  },
+  "herb-guide": {
+    "title": "Bhringraj Aur Amla Baalon Ke Liye",
+    "description": "Paramparik roop se jadon ko mazbooti aur baalon ki sehat ke liye mana jata hai."
+  },
+  "oil-guide": {
+    "title": "Hair Oil Kaise Lagayein",
+    "description": "Tel ko halka garam karo. Ungliyon se jadon me gol-gol ghumate hue 5 minute champi karo. Naakhun nahi, ungliyon ke pore use karo."
+  }
+}

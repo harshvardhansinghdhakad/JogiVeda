@@ -1,0 +1,116 @@
+<div class="view active" id="view-shop">
+  <section style="padding-top:32px">
+    <div class="wrap">
+      <p class="eyebrow">Shop — E-Commerce Store</p>
+      <h1>Shop — Jogi Veda</h1>
+      <p style="max-width:680px">Saare Jogi Veda products — jo chahiye, wahi chuno. Har product par click karne se usi product ka page khulega. Abhi ek product live hai — aage naye products yahin judenge.</p>
+      <nav aria-label="Shopping flow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px;font-weight:700;font-size:14.5px;color:var(--green-deep)"><span style="background:var(--green-deep);color:var(--cream);border-radius:999px;padding:7px 14px">1. Shop</span><span aria-hidden="true">→</span><a href="/products/jogi-veda-natural-hair-oil-100ml" data-nav="product" style="background:var(--cream-card);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;color:var(--green-deep)">2. Product Page</a><span aria-hidden="true">→</span><a href="/pages/ingredients" data-nav="ingredients" style="background:var(--cream-card);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;color:var(--green-deep)">3. Ingredients — Jadi-Bootiyon ki Details</a><span class="small" style="font-weight:600">Har product ke liye yehi flow rahega</span></nav>
+
+      <!-- Search / filters: abhi 1 hi live product hai, isliye disabled note ke saath -->
+      <div class="shop-tools" aria-label="Search aur filters">
+        <input type="search" placeholder="Product search karo…" disabled class="disabled" aria-label="Product search (abhi band hai)" />
+        <select disabled class="disabled" aria-label="Category filter (abhi band hai)"><option>Category — Sab</option></select>
+        <select disabled class="disabled" aria-label="Sort (abhi band hai)"><option>Sort — Featured</option></select>
+      </div>
+      <p class="small">Search aur filters abhi band hain — abhi sirf 1 product live hai. Dusra product aate hi ye apne aap live ho jayenge; ek product par nakli filter nahi dikhaya jayega.</p>
+
+      <!-- Product grid -->
+      <div class="shop-grid">
+        <article class="pcard">
+          <div class="pcard-media" data-pcard-carousel>
+            <div class="pcard-track">
+              <img class="bottle-img" src="/media/988ac77651637a75.webp" alt="Jogi Veda Hair Oil bottle with amla, onion and hibiscus — 18 Ayurvedic herbs" loading="lazy" data-nav="product" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" />
+              <img class="bottle-img" src="/media/26156a3994542ff6.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — white bottle with dark green and gold label" loading="lazy" data-nav="product" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" />
+              <img class="bottle-img" src="/media/b63c51777809436f.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — second angle, real photo" loading="lazy" data-nav="product" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" />
+              <img class="bottle-img" src="/media/8a5efd62315bfc5a.webp" alt="Jogi Veda Hair Oil ke mukhya fayde — jadon ko mazboot, jhadna kam, ghana lamba baal" loading="lazy" data-nav="product" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" />
+              <img class="bottle-img" src="/media/63328f242c572101.webp" alt="Jogi Veda Hair Oil 18 jadi-bootiyan — Gudhal, Amla, Bhringraj, Brahmi aur aur" loading="lazy" data-nav="product" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" />
+            </div>
+            <div class="pcard-dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="pcard-body">
+            <span><span class="badge">Bestseller — 100 ml</span> <span class="badge green">Live</span></span>
+            <h3 data-nav="product" style="cursor:pointer" title="Product page kholo">Jogi Veda Natural Hair Oil — 100 ml</h3>
+            <p class="p-detail hi">18 जड़ी-बूटियों के साथ — बाल झड़ना कम करने में सहायक, जड़ों को मजबूत बनाये। Chemical Free, COD Available.</p>
+            <p class="pcard-price"><span id="shopPrice1">₹499</span> <span class="fd-badge">Free Delivery</span></p>
+            <div class="pcard-actions">
+              <button class="btn btn-primary" data-addcart="1 Bottle — 100 ml">Add to Cart</button>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml" class="btn btn-ghost" data-nav="product">View Product</a>
+            </div>
+            <button class="btn btn-order" data-buynow="1 Bottle — 100 ml">Order Now</button>
+            <a href="/pages/ingredients" class="btn btn-ghost" data-nav="ingredients" style="width:100%;font-size:14.5px">Ingredients Dekho — 18 Jadi-Bootiyan →</a>
+            <p class="small" style="margin:0">Flow: <a href="/products/jogi-veda-natural-hair-oil-100ml" data-nav="product">Product Page</a> → <a href="/pages/ingredients" data-nav="ingredients">Ingredients Details</a></p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="pcard-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10M12 10C12 5 8 2 3 2c0 5 4 8 9 8zM12 14c0-5 4-8 9-8 0 5-4 8-9 8z"/></svg><span>[PLACEHOLDER PRODUCT — Coming Soon]</span><span class="small" style="font-weight:500">Naam, photo aur price user dega — tabhi ye card live hoga</span></div>
+          <div class="pcard-body">
+            <span class="badge green">Coming Soon</span>
+            <h3>Naya Product — Jald Aa Raha Hai</h3>
+            <p class="p-detail">Details abhi baaki hain — koi naam, photo ya price invent nahi kiya gaya hai.</p>
+            <p class="pcard-price"><span class="fill">[FILL: PRICE]</span></p>
+            <div class="pcard-actions">
+              <button class="btn btn-primary" disabled>Add to Cart</button>
+              <button class="btn btn-ghost" data-wa>Notify Me — WhatsApp</button>
+            </div>
+            <div class="pcard-actions">
+              <button class="btn btn-ghost" disabled>View Product</button>
+              <button class="btn btn-ghost" disabled>Ingredients Dekho</button>
+            </div>
+            <p class="small" style="margin:0">Flow: Shop → Product Page → Ingredients Details — ye product live hote hi yehi linking chalegi</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="pcard-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10M12 10C12 5 8 2 3 2c0 5 4 8 9 8zM12 14c0-5 4-8 9-8 0 5-4 8-9 8z"/></svg><span>[PLACEHOLDER PRODUCT — Coming Soon]</span><span class="small" style="font-weight:500">Naam, photo aur price user dega — tabhi ye card live hoga</span></div>
+          <div class="pcard-body">
+            <span class="badge green">Coming Soon</span>
+            <h3>Naya Product — Jald Aa Raha Hai</h3>
+            <p class="p-detail">Details abhi baaki hain — koi naam, photo ya price invent nahi kiya gaya hai.</p>
+            <p class="pcard-price"><span class="fill">[FILL: PRICE]</span></p>
+            <div class="pcard-actions">
+              <button class="btn btn-primary" disabled>Add to Cart</button>
+              <button class="btn btn-ghost" data-wa>Notify Me — WhatsApp</button>
+            </div>
+            <div class="pcard-actions">
+              <button class="btn btn-ghost" disabled>View Product</button>
+              <button class="btn btn-ghost" disabled>Ingredients Dekho</button>
+            </div>
+            <p class="small" style="margin:0">Flow: Shop → Product Page → Ingredients Details — ye product live hote hi yehi linking chalegi</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="pcard-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10M12 10C12 5 8 2 3 2c0 5 4 8 9 8zM12 14c0-5 4-8 9-8 0 5-4 8-9 8z"/></svg><span>[PLACEHOLDER PRODUCT — Coming Soon]</span><span class="small" style="font-weight:500">Naam, photo aur price user dega — tabhi ye card live hoga</span></div>
+          <div class="pcard-body">
+            <span class="badge green">Coming Soon</span>
+            <h3>Naya Product — Jald Aa Raha Hai</h3>
+            <p class="p-detail">Details abhi baaki hain — koi naam, photo ya price invent nahi kiya gaya hai.</p>
+            <p class="pcard-price"><span class="fill">[FILL: PRICE]</span></p>
+            <div class="pcard-actions">
+              <button class="btn btn-primary" disabled>Add to Cart</button>
+              <button class="btn btn-ghost" data-wa>Notify Me — WhatsApp</button>
+            </div>
+            <div class="pcard-actions">
+              <button class="btn btn-ghost" disabled>View Product</button>
+              <button class="btn btn-ghost" disabled>Ingredients Dekho</button>
+            </div>
+            <p class="small" style="margin:0">Flow: Shop → Product Page → Ingredients Details — ye product live hote hi yehi linking chalegi</p>
+          </div>
+        </article>
+      </div>
+
+      <h2 style="margin-top:48px">Hair Oil — Pack comparison</h2>
+      <p class="small" style="max-width:680px">Teeno pack me tel ek hi hai — premium feel pack aur ritual se aata hai, alag formula se nahi. Pack of 2 / 3 ki price abhi confirm nahi hai, isliye placeholder hai — ₹499 ko guna karke price nahi banayi gayi hai.</p>
+      <div style="overflow-x:auto;margin-top:16px">
+      <table class="compare">
+        <tr><th>Pack</th><th>Best for</th><th>Price</th><th>Delivery</th><th></th></tr>
+        <tr><td><strong>1 Bottle</strong> (100 ml)</td><td>Pehli baar try</td><td><strong>₹499</strong></td><td>Free Delivery</td><td><button class="btn btn-primary btn-sm" data-addcart="1 Bottle — 100 ml">Add</button></td></tr>
+        <tr><td><strong>Pack of 2</strong> (100 ml × 2)</td><td>2 mahine ka routine</td><td>₹<span class="fill">[FILL: COMBO_2_PRICE]</span></td><td>Free Delivery</td><td><button class="btn btn-primary btn-sm" data-addcart="Pack of 2 — 100 ml x 2">Add</button></td></tr>
+        <tr><td><strong>Pack of 3</strong> (100 ml × 3) <span class="badge">Premium Ritual Pack</span></td><td>Family / Gifting</td><td>₹<span class="fill">[FILL: COMBO_3_PRICE]</span></td><td>Free Delivery</td><td><button class="btn btn-primary btn-sm" data-addcart="Pack of 3 — 100 ml x 3">Add</button></td></tr>
+      </table>
+      </div>
+      <div class="img-frame" style="margin-top:32px"><img src="/media/db258de627837c2b.webp" alt="Jogi Veda Natural Hair Oil — New Launch poster, bottle with amla, hibiscus and onion" loading="lazy" style="aspect-ratio:16/10;object-fit:cover;object-position:top" /></div>
+    </div>
+  </section>
+</div>

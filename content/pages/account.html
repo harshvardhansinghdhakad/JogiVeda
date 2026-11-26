@@ -1,0 +1,60 @@
+<div class="view active" id="view-account">
+  <section style="padding-top:32px">
+    <div class="wrap">
+      <p class="eyebrow">Mera Account</p>
+      <h1>Mera Account</h1>
+      <div class="auth-note" style="max-width:720px"><strong>Mera Account:</strong> Ye account aapke Jogi Veda store server par save hota hai — Google ya Email + Password se login karein. Mobile number login par nahi manga jata; wo sirf Delivery Details (address) par mandatory hai, bina kisi OTP / verification ke.</div>
+      <div id="accountLoggedOut" style="display:none;max-width:560px">
+        <div class="card">
+          <h2 style="font-size:24px">Aap login nahi hain</h2>
+          <p>Order dekhne, address save karne aur fast checkout ke liye login / signup karo — Google ya Email se. Mobile number login par nahi chahiye; wo order ke time Delivery Details (address) par mandatory hai.</p>
+          <button class="btn btn-green btn-block" type="button" id="accountLoginBtn">Login / Signup Karo</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-ghost" type="button" data-auth-tab="google">Google se Login</button>
+            <button class="btn btn-ghost" type="button" data-auth-tab="email">Email se Login</button>
+          </div>
+        </div>
+      </div>
+      <div id="accountLoggedIn" style="display:none">
+        <div class="acct-grid">
+          <div class="card">
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+              <span id="acctAvatar" style="width:64px;height:64px;border-radius:50%;background:var(--green-deep);color:var(--cream);display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:800">J</span>
+              <div>
+                <h2 id="acctName" style="margin:0;font-size:26px">—</h2>
+                <p class="small" style="margin:2px 0 0">Login: <strong id="acctMethod">—</strong></p>
+              </div>
+            </div>
+            <div style="margin-top:18px">
+              <p style="margin:0 0 8px"><strong>Mobile Number:</strong> <span id="acctMobile">—</span></p>
+              <p style="margin:0 0 8px"><strong>Email:</strong> <span id="acctEmail">—</span></p>
+              <p class="small" style="margin:0">Mobile number Delivery Details (address) se save hota hai — order updates, COD confirmation aur delivery ke liye use hoga. Is par koi OTP / verification nahi hoti. Mobile kabhi public nahi dikhega.</p>
+            </div>
+            <button class="btn btn-ghost btn-block" type="button" id="acctLogoutBtn" style="margin-top:18px">Logout</button>
+          </div>
+          <div class="card">
+            <h2 style="font-size:24px">Mere Orders</h2>
+            <div id="ordersList"></div>
+          <div id="ordersEmpty">
+              <p><strong>Abhi koi order nahi hai.</strong></p>
+              <p class="small">Aapne abhi tak koi order nahi kiya hai. Pehla order karne par order yahan dikhega — status ke saath (Packed / Shipped / Delivered).</p>
+              <a href="/collections/all" class="btn btn-primary" data-nav="shop">Shop se Order Karo — ₹499, Free Delivery</a>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;max-width:860px">
+          <h2 style="font-size:24px">Mere Addresses</h2>
+          <div id="addressList"><p class="small">Abhi koi address save nahi hai. Neeche apna delivery address add karo — checkout par time bachega.</p></div>
+          <form id="addressForm" style="margin-top:16px">
+            <div class="auth-field"><label for="addrText">Poora Address *</label><textarea id="addrText" rows="3" placeholder="Makan no., gali, area, landmark" required></textarea></div>
+            <div class="auth-field"><label for="addrCity">City / Sheher *</label><input id="addrCity" placeholder="Indore" required /></div>
+            <div class="auth-field"><label for="addrPin">PIN Code (6 digit) *</label><input id="addrPin" inputmode="numeric" maxlength="6" placeholder="452001" required /></div>
+            <div class="auth-field"><label for="addrMobile">Mobile Number * (Mandatory — bina OTP ke)</label><div class="mob-wrap"><span class="prefix">+91</span><input id="addrMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" /></div><p class="small" style="margin:4px 0 0">Address ke saath mobile number mandatory hai — COD confirmation aur delivery ke liye. Is par koi OTP / verification nahi hogi.</p></div>
+            <div class="auth-err" id="addrErr"></div>
+            <button class="btn btn-green" type="submit">Address Save Karo</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

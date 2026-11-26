@@ -1,0 +1,136 @@
+/* The server supplies only the data available to this session. */
+const state=JSON.parse(document.getElementById('store-state').textContent);
+const byId=id=>document.getElementById(id);
+const value=id=>byId(id)?.value.trim()||'';
+const getSettings=()=>state.settings, getProducts=()=>state.products, getUser=()=>state.user;
+const getOrders=()=>state.orders, getUsers=()=>state.users;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hairOilPrice=()=>Number(state.products[0].price);
+var currentView=state.view,qty=1,pendingAfterLogin=null,pendingDelivery=null,cart=[];
+try{const saved=JSON.parse(localStorage.getItem('jv_cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>typeof x==='string').slice(0,99);}catch{}
+let busy=false,pendingIntent=null;
+function queueAdd(label,n){pendingIntent={label,n,checkout:false};requireLogin(()=>addToCart(label,n),"order");}
+function navigate(view){window.location.assign(state.routes[view]||'/');}
+function copyUrl(path){const url=location.origin+path;navigator.clipboard?.writeText(url).then(()=>showToast('URL copy ho gaya: '+url)).catch(()=>showToast(url))||showToast(url);}
+async function api(action,body={}){
+ const r=await fetch('/api/store/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await r.json();if(!r.ok)throw Error(data.error||'Dobara koshish karein.');return data;
+}
+function bind(id,type,fn,errorId){
+ byId(id)?.addEventListener(type, async e=>{
+  if(type==='submit')e.preventDefault();if(errorId)hideErr(errorId);
+  const btn=type==='submit'?e.submitter:e.currentTarget;
+  if(btn)btn.disabled=true;
+  try{await fn(e);}catch(err){if(errorId)showErr(errorId,err.message);else showToast(err.message);}
+  finally{if(btn?.isConnected)btn.disabled=false;}
+ });
+}
+function cartRows(){
+ const counts=new Map();for(const label of cart)counts.set(label,(counts.get(label)||0)+1);
+ return [...counts].map(([label,qty])=>{
+  const id=label.startsWith('item-')?Number(label.slice(5)):1;
+  const p=state.products.find(x=>x.id===id);
+  const pack=label.startsWith('Pack of 2')?2:label.startsWith('Pack of 3')?3:1;
+  return {id,pack,qty,price:pack===1&&p?.status==='Live'?p.price:null,label:id===1?label:p?.name||label};
+ });
+}
+function cartSingleTotal(){return cartRows().reduce((v,r)=>v+(r.price||0)*r.qty,0);}
+function cartSummaryHtml(){
+ return '<strong>Aapka Order</strong><br>'+cartRows().map(r=>esc(r.label)+' × '+r.qty+' — '+(r.price?'₹'+r.price*r.qty:'Price: [FILL: COMBO_PRICE]')).join('<br>')+'<br><strong>Total: ₹'+cartSingleTotal()+'</strong> • Free Delivery • 7 din me delivery';
+}
+function renderCart(){
+ localStorage.setItem('jv_cart',JSON.stringify(cart));
+ const count=byId('cartCount');if(count){count.textContent=cart.length;count.style.display=cart.length?'flex':'none';}
+ byId('cartEmpty').style.display=cart.length?'none':'block';byId('cartFoot').style.display=cart.length?'block':'none';
+ byId('cartItems').innerHTML=cartRows().map(r=>'<div class="card" style="padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span><strong>'+esc(state.products.find(p=>p.id===r.id)?.name||r.label)+'</strong><br>'+esc(r.label)+'<br><span class="small">'+(r.price?'₹'+r.price+' × '+r.qty+' = ₹'+r.price*r.qty:'Price: [FILL: COMBO_PRICE]')+'</span></span><span class="badge green">× '+r.qty+'</span></div>').join('');
+ const rows=cartRows();const hasUnpriced=rows.some(r=>!r.price);byId('cartTotal').textContent=!cart.length?'':hasUnpriced&&!cartSingleTotal()?'Combo ki price abhi confirm nahi hai — single bottle chunein':hasUnpriced?'Single items total: ₹'+cartSingleTotal()+' (combo price confirm nahi hai)':'Total: ₹'+cartSingleTotal()+' • Free Delivery • Delivery 7 din me';
+}
+function addToCart(label,n=1){
+ if(cart.length+n>99){showToast('Ek order me maximum 99 items le sakte hain.');return;}
+ for(let i=0;i<n;i++)cart.push(label);renderCart();const prod=label.startsWith('item-')?state.products.find(x=>x.id===Number(label.slice(5))):null;showToast('Cart me joda gaya: '+(prod?.name||label));
+}
+async function doLogout(){await api('logout');navigate('home');}
+async function authenticate(signup){
+ const data=await api(signup?'signup':'login',signup?{name:value('suName'),email:value('suEmail'),pass:byId('suPass').value}:{email:value('liEmail'),pass:byId('liPass').value});
+ state.user=data.user;state.orders=data.orders||[];updateAuthUI();renderAccount();closeAuth();
+ const next=pendingAfterLogin;pendingAfterLogin=null;if(next)next();else showToast('Namaste, '+state.user.name);
+}
+async function loadRazorpay(){
+ if(window.Razorpay)return;
+ await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';script.onload=resolve;script.onerror=()=>reject(Error('Razorpay load nahi hua.'));document.head.append(script);});
+}
+function checkoutKey(payload){
+ const fingerprint=JSON.stringify(payload);let saved;
+ try{saved=JSON.parse(sessionStorage.getItem('jv_checkout'));}catch{}
+ if(saved?.fingerprint===fingerprint)return saved.key;
+ const key=crypto.randomUUID();sessionStorage.setItem('jv_checkout',JSON.stringify({fingerprint,key}));return key;
+}
+async function confirmOrder(){
+ if(busy)return;busy=true;byId('payConfirmBtn').disabled=true;hideErr('payErr');
+ try{
+  const selected=document.querySelector('[name=paymethod]:checked')?.value||'';
+  if(!selected)throw Error('Payment method chunein.');
+  const method=selected==='COD'?'COD':selected.replace(/^Razorpay \((.+)\)$/,'$1').toLowerCase();
+  const items=cartRows().map(({id,qty,price,pack})=>({id,qty,price,pack}));
+  if(items.some(i=>!i.price))throw Error('Combo ki price abhi confirm nahi hai. Single bottle chunein.');
+  const payload={items,method,delivery:pendingDelivery};
+  if(method!=='COD')await loadRazorpay();
+  const data=await api('checkout',{...payload,nonce:checkoutKey({...payload,user:state.user.id})});
+  let doneData=data;
+  if(!data.complete)doneData=await new Promise((resolve,reject)=>{
+    const checkout=new window.Razorpay({key:data.key,amount:data.amount,currency:'INR',name:'Jogi Veda',order_id:data.gateway,prefill:{name:pendingDelivery.name,email:state.user.email,contact:pendingDelivery.mob},
+    config:{display:{blocks:{chosen:{name:'Payment method',instruments:[{method}]}},sequence:['block.chosen'],preferences:{show_default_blocks:false}}},
+    handler:async r=>{try{resolve(await api('verify',{gateway:data.gateway,payment:r.razorpay_payment_id,signature:r.razorpay_signature}));}catch(e){reject(e);}},modal:{ondismiss:()=>reject(Error('Payment pending hai. Isi order ke liye dobara koshish karein.'))}});checkout.open();
+  });
+  if(doneData?.user)state.user=doneData.user;
+  if(doneData?.orders)state.orders=doneData.orders;
+  if(doneData?.products)state.products=doneData.products;
+  byId('checkoutDoneSummary').innerHTML='<strong>✓ Order Confirm Ho Gaya</strong><br>Order ID: '+esc(doneData.orderId)+'<br>'+cartSummaryHtml()+'<br>'+esc(pendingDelivery.name)+' • '+esc(pendingDelivery.city);
+  byId('checkoutPayWrap').style.display='none';byId('checkoutDone').style.display='block';
+  cart=[];renderCart();renderAccount();sessionStorage.removeItem('jv_checkout');
+ }catch(e){showErr('payErr',e.message);}finally{busy=false;byId('payConfirmBtn').disabled=false;}
+}
+function startStore(){
+ document.body.classList.toggle('landing-mode',currentView.startsWith('landing-'));
+ renderCart();updateSticky();updateAuthUI();renderAccount();
+ const legacy=location.hash.slice(1).replace(/^\//,'');
+ const old=Object.hasOwn(state.routes,legacy)?state.routes[legacy]:Object.values(state.routes).find(v=>v==='/'+legacy);
+ if(currentView==='home'&&old&&old!=='/')location.replace(old+location.search);
+ const q=new URLSearchParams(location.search);if(q.has('message')){sessionStorage.removeItem('jv_pending_intent');sessionStorage.removeItem('jv_google_return');showToast(q.get('message'));}
+ bind('adminLoginForm','submit',async()=>{await api('owner',{email:value('admEmail'),pass:byId('admPass').value,otp:value('admOtp')});location.reload();},'adminLoginErr');
+ bind('emailSignupForm','submit',()=>authenticate(true),'emailSignupErr');bind('emailLoginForm','submit',()=>authenticate(false),'emailLoginErr');
+ bind('googleBtn','click',()=>{
+  if(!state.google)throw Error('Google login setup baaki hai. Email + Password se login karein.');
+  if(pendingAfterLogin){sessionStorage.setItem('jv_pending_intent',JSON.stringify(pendingIntent));pendingAfterLogin=null;sessionStorage.setItem('jv_google_return',location.pathname+location.search);}
+  location.assign('/api/google/start');
+ });
+ if(q.get('google')!=='success'&&state.user&&sessionStorage.getItem('jv_pending_intent')){const intent=JSON.parse(sessionStorage.getItem('jv_pending_intent'));sessionStorage.removeItem('jv_pending_intent');if(intent?.label)addToCart(intent.label,intent.n||1);if(intent?.checkout)openDeliveryCheckout();}
+ if(q.get('google')==='success'){const path=sessionStorage.getItem('jv_google_return');sessionStorage.removeItem('jv_google_return');if(path&&path.startsWith('/')&&!path.startsWith('//'))location.replace(path);}
+ bind('forgotBtn','click',async()=>{await api('forgot',{email:value('liEmail')});const m=byId('forgotMsg');m.style.display='block';m.textContent='Agar account hai to reset link email par milega.';},'emailLoginErr');
+ bind('addressForm','submit',async()=>{const r=await api('address',{delivery:{name:state.user.name,mob:cleanMobile(value('addrMobile')),addr:value('addrText'),city:value('addrCity'),pin:value('addrPin')}});state.user=r.user;renderAccount();byId('addressForm').reset();showToast('Address save ho gaya.');},'addrErr');
+ document.addEventListener('click',async e=>{const el=e.target.closest('[data-deladdr]');if(!el)return;try{const a=state.user.addresses[Number(el.dataset.deladdr)];const r=await api('remove-address',{id:a.id});state.user=r.user;renderAccount();}catch(err){showToast(err.message);}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){pendingAfterLogin=null;closeAuth();closeCart();closeDeliveryCheckout();byId('mobileMenu')?.classList.remove('open');}});
+ if(currentView==='shop')enableCatalogTools();
+ if(state.admin)startAdmin();
+}
+
+
+function enableCatalogTools(){
+ const search=document.querySelector('.shop-tools input:not(:disabled)');
+ if(!search)return;
+ const [category,sort]=document.querySelectorAll('.shop-tools select');
+ const grid=document.querySelector('.shop-grid');
+ const cards=[...grid.children];
+ category.add(new Option('Available products','live'));category.add(new Option('Coming Soon','soon'));
+ sort.add(new Option('Price — Low to High','asc'));sort.add(new Option('Price — High to Low','desc'));
+ function apply(){
+  const matching=cards.map((el,i)=>{const id=Number(el.querySelector('[data-addcart]')?.dataset.addcart?.replace('item-',''))||1;
+   const live=!!el.querySelector('[data-addcart]');const price=state.products.find(p=>p.id===id)?.price||0;
+   el.hidden=!el.innerText.toLowerCase().includes(search.value.trim().toLowerCase())||(category.value==='live'&&!live)||(category.value==='soon'&&live);
+   return {el,i,price:live?price:Infinity};
+  });
+  matching.sort((a,b)=>sort.value==='asc'?a.price-b.price:sort.value==='desc'?b.price-a.price:a.i-b.i);
+  matching.forEach(x=>grid.append(x.el));
+ }
+ search.addEventListener('input',apply);sort.addEventListener('change',apply);category.addEventListener('change',apply);
+}

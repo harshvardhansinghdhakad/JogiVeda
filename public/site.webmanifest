@@ -1,0 +1,23 @@
+{
+  "name": "Jogi Veda",
+  "short_name": "Jogi Veda",
+  "description": "18 jadi-bootiyon wala Ayurvedic natural hair oil, 100 ml.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0E2A1A",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

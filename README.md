@@ -50,3 +50,4 @@ Copy only needed settings from **.env.example** to **.env.local**. Restart Next 
 Use a Node server with a persistent local volume for DATA_DIR (default **./data**). Keep a single writable database shared by the site and admin. Use a SQLite backup or stop the server before copying the database and associated WAL files. Use HTTPS on your public origin. SQLite data in an ephemeral deployment is not durable. Keep .env.local and the database outside version control.
 
 Each request renders only the requested page. Public content fragments are under **content/pages**, shared chrome in **content**, source styles in **app/globals.css**, and the 13 original deduplicated images under **public/media**. Sessions, orders, catalog and admin settings live on the server. A customer's browser stores the cart and checkout retry identifier. The sample orders and simulated logins from the prototype are excluded.
+

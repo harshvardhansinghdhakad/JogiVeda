@@ -1,0 +1,180 @@
+<div class="view active" id="view-admin">
+  <section style="padding-top:28px">
+    <div class="wrap">
+
+      <div id="adminApp">
+      <p class="eyebrow">Admin Panel — Jogi Veda</p>
+      <h1>Admin — Website, Orders, Products, Payments</h1>
+      <p style="max-width:760px">Ye Jogi Veda ka <strong>apna dedicated admin panel</strong> hai — pehla page Dashboard hai, yahin se <strong>website khulti hai, saare orders dikhte hain, products ki poori listing hai, customers dikhte hain aur Razorpay integration</strong> yahin se hota hai. Customer login sirf <strong>Google</strong> aur <strong>Email</strong> se hai — mobile OTP verification nahi hai; mobile number sirf Delivery Details (address) par mandatory hai.</p>
+      
+
+      <div class="admin-shell">
+        <aside class="admin-side" aria-label="Admin menu">
+          <span class="side-title">Admin Menu</span>
+          <button type="button" data-adm-tab="dashboard" class="sel">Dashboard</button>
+          <button type="button" data-adm-tab="orders">Orders</button>
+          <button type="button" data-adm-tab="products">Products</button>
+          <button type="button" data-adm-tab="customers">Customers</button>
+          <button type="button" data-adm-tab="payments">Payments — Razorpay</button>
+          <button type="button" data-adm-tab="content">Content</button>
+          <button type="button" data-adm-tab="settings">Settings</button>
+          <a href="/" class="viewsite" data-nav="home">View Website →</a>
+          <button type="button" id="adminLogoutBtn" style="text-align:center;margin-top:6px;border:1px solid rgba(245,236,215,.4)">Admin Logout</button>
+        </aside>
+
+        <div class="admin-main">
+          <!-- DASHBOARD -->
+          <div class="adm-pane active" id="adm-pane-dashboard">
+            <h2 style="margin-top:0">Dashboard — Aaj Ka Haal</h2>
+            <div class="kpi-row" style="margin-top:6px">
+              <div class="kpi"><div class="n" id="kpiTodayOrders">0</div><div class="l">Aaj ke Orders</div></div>
+              <div class="kpi"><div class="n" id="kpiTotalSales">₹0</div><div class="l">Total Sales (saare orders)</div></div>
+              <div class="kpi"><div class="n" id="kpiPending">0</div><div class="l">Pending Orders (New / Confirm)</div></div>
+              <div class="kpi"><div class="n" id="kpiLowStock">—</div><div class="l">Hair Oil Stock (bottles) — 20 se kam = Low Stock</div></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+              <a href="/" class="btn btn-green" data-nav="home">View Website — Home Kholo</a>
+              <button class="btn btn-ghost" type="button" data-adm-tab="orders">Saare Orders Dekho →</button>
+            </div>
+            <h3 style="margin-top:30px">Website Preview — Customer Ko Aisa Dikhta Hai</h3>
+            <div class="site-preview">
+              <div class="sp-bar"><span>jogiveda — Live Website</span><span>₹499 • Free Delivery • 7 Din Me Delivery</span></div>
+              <div class="sp-body">
+                <img src="/media/ae93859ce990d1cf.webp" alt="Jogi Veda — Final Logo" />
+                <div class="sp-head" id="dashHeadline">बालों का झड़ना बंद करें और जड़ों से नए बाल उगाएँ</div>
+                <p class="small" style="margin:8px 0 14px">Jogi Veda Natural Hair Oil — 100 ml • 18 Jadi-Bootiyan • COD Available</p>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                  <a href="/" class="btn btn-primary btn-sm" data-nav="home">Home Kholo</a>
+                  <a href="/collections/all" class="btn btn-ghost btn-sm" data-nav="shop">Shop Kholo</a>
+                  <a href="/products/jogi-veda-natural-hair-oil-100ml" class="btn btn-ghost btn-sm" data-nav="product">Product Page Kholo</a>
+                </div>
+              </div>
+            </div>
+            <h3 style="margin-top:30px">Recent Orders</h3>
+            <div class="adm-scroll"><table class="adm-table" id="admRecentTable"></table></div>
+            <p class="small">Poora order kholne aur status badalne ke liye <strong>Orders</strong> tab par jao. Checkout se confirm hua har naya order apne aap yahan aur Orders list me aa jata hai.</p>
+          </div>
+
+          <!-- ORDERS -->
+          <div class="adm-pane" id="adm-pane-orders">
+            <h2 style="margin-top:0">Orders — Poori Listing</h2>
+            <p class="small" style="max-width:720px">Har order: ID, date, customer naam + mobile, product/pack, amount, payment (Razorpay Paid / COD) aur status. <strong>Status dropdown se badlo</strong> — change turant save ho jata hai. <strong>Kisi row par click karo</strong> to poora delivery address + mobile khul jayega.</p>
+            <div class="adm-scroll"><table class="adm-table" id="admOrdersTable"></table></div>
+            <p class="small">Status flow: New → Confirm → Packed → Shipped → Delivered → COD Collected.</p>
+          </div>
+
+          <!-- PRODUCTS -->
+          <div class="adm-pane" id="adm-pane-products">
+            <h2 style="margin-top:0">Products — Poori Listing</h2>
+            <p class="small" style="max-width:720px">Saare products ek list me — photo, naam, pack, price, stock (bottles) aur status. <strong>Price / Stock yahin badlo</strong> — Hair Oil ki price badalte hi Shop card aur Product page par bhi wahi price dikhegi. Stock sirf single bottle ki ginti me hai (Pack of 2 = 2 bottle kam).</p>
+            <button class="btn btn-green" type="button" id="admAddProduct">+ Add Product</button>
+            <div class="adm-scroll"><table class="adm-table" id="admProductsTable"></table></div>
+            <p class="small">Add Product se nayi khaali row jud jayegi — naam, photo aur price user bharega, tabhi wo product Shop me live hoga. Abhi bina jaankari ke koi product invent nahi kiya gaya hai.</p>
+          </div>
+
+          <!-- CUSTOMERS -->
+          <div class="adm-pane" id="adm-pane-customers">
+            <h2 style="margin-top:0">Customers</h2>
+            <p class="small" style="max-width:720px">Website par signup kiye hue customers aur unke orders. Mobile number customer ke Delivery Details (address) se aata hai — login (Google/Email) par mobile nahi manga jata aur us par koi OTP verification nahi hoti.</p>
+            <div class="adm-scroll"><table class="adm-table" id="admCustomersTable"></table></div>
+          </div>
+
+          <!-- PAYMENTS / RAZORPAY -->
+          <div class="adm-pane" id="adm-pane-payments">
+            <h2 style="margin-top:0">Payments — Razorpay Integration </h2>
+            <p class="small" style="max-width:740px">Razorpay yahin se connect hoga. Keys daalo, payment methods chuno aur Save karo — checkout par customer ko wahi methods dikhenge (UPI / Card / NetBanking / Wallet Razorpay se, ya COD). Settings server par save hoti hain.</p>
+            <div class="card" style="max-width:760px">
+              <div class="auth-field"><label>Mode</label>
+                <div class="mode-toggle" role="group" aria-label="Razorpay mode">
+                  <button type="button" id="rzModeTest" class="sel">Test Mode</button>
+                  <button type="button" id="rzModeLive">Live Mode</button>
+                </div>
+                <p class="small" style="margin:6px 0 0">Pehle Test Mode me test karo, launch par Live Mode.</p>
+              </div>
+              <div class="auth-field"><label for="rzKeyId">Razorpay Key ID <span class="fill">[FILL: RAZORPAY_KEY_ID]</span></label><input id="rzKeyId" placeholder="rzp_test_… ya rzp_live_…" autocomplete="off" /></div>
+              <div class="auth-field"><label>Razorpay Key Secret — yahan NAHI dala jata</label><div class="auth-note" style="margin:0"><strong>Suraksha:</strong> Key Secret ek private credential hai — wo sirf Razorpay dashboard / server par rehta hai. Website ke browser me use kabhi daala ya save nahi kiya jata. Checkout ke liye sirf upar wali <strong>Key ID (public)</strong> chahiye; order banana aur payment verify karna launch par server se hoga.</div></div>
+              <div class="auth-field"><label>Payment Methods (checkout par yahi dikhenge)</label>
+                <label class="check-row"><input type="checkbox" id="rzmUpi" checked /> UPI (Razorpay)</label>
+                <label class="check-row"><input type="checkbox" id="rzmCard" checked /> Card — Credit / Debit (Razorpay)</label>
+                <label class="check-row"><input type="checkbox" id="rzmNetbanking" checked /> NetBanking (Razorpay)</label>
+                <label class="check-row"><input type="checkbox" id="rzmWallet" checked /> Wallets (Razorpay)</label>
+                <label class="check-row"><input type="checkbox" id="rzmCod" checked /> Cash on Delivery (COD)</label>
+              </div>
+              <div class="auth-field"><label>Webhook URL (Razorpay dashboard me ye lagana hai)</label>
+                <div class="webhook-box">https://[FILL: DOMAIN]/webhooks/razorpay</div>
+                <p class="small" style="margin:6px 0 0">Payment success par webhook se order ka status apne aap “Paid” ho jayega.</p>
+              </div>
+              <button class="btn btn-green" type="button" id="rzSaveBtn">Save — Razorpay Settings</button>
+              <p class="small" id="rzSaveMsg" style="margin:10px 0 0"></p>
+            </div>
+          </div>
+
+          <!-- CONTENT -->
+          <div class="adm-pane" id="adm-pane-content">
+            <h2 style="margin-top:0">Content — Website Ka Text Badlo</h2>
+            <p class="small" style="max-width:740px">Yahan se Home page ki <strong>headline</strong> aur upar wali <strong>announcement line</strong> badli ja sakti hai. Save karte hi website par wahi text dikhega.</p>
+            <div class="card" style="max-width:760px">
+              <div class="auth-field"><label for="cntHeadline">Home Headline (badi line)</label><input id="cntHeadline" type="text" /></div>
+              <div class="auth-field"><label for="cntAnnounce">Announcement Bar (sabse upar wali line)</label><input id="cntAnnounce" type="text" /></div>
+              <button class="btn btn-green" type="button" id="cntSaveBtn">Save — Content</button>
+              <p class="small" id="cntSaveMsg" style="margin:10px 0 0"></p>
+            </div>
+          </div>
+
+          <!-- SETTINGS -->
+          <div class="adm-pane" id="adm-pane-settings">
+            <h2 style="margin-top:0">Settings</h2>
+            <div class="card" style="max-width:760px">
+              <div class="switch-row"><span><strong>Google Login</strong><br /><span class="small">“Google se Continue Karo” button login/signup me dikhega</span></span><span class="switch"><input type="checkbox" id="setGoogleLogin" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>Email Login</strong><br /><span class="small">Email + Password se login/signup chalega</span></span><span class="switch"><input type="checkbox" id="setEmailLogin" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>Mobile Mandatory — Address Par</strong><br /><span class="small">Delivery Details (address) bharte time 10-digit mobile number mandatory rahega — bina OTP / verification ke</span></span><span class="switch"><input type="checkbox" id="setMobileMandatory" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>COD (Cash on Delivery)</strong><br /><span class="small">Band karne par checkout me COD option nahi dikhega</span></span><span class="switch"><input type="checkbox" id="setCod" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>Free Delivery</strong><br /><span class="small">Saare orders par Free Delivery — koi shipping charge nahi</span></span><span class="switch"><input type="checkbox" id="setFreeDelivery" checked /><span class="track"></span></span></div>
+              <p class="small" style="margin:14px 0 0">Settings change karte hi save ho jati hain. Shipping: 7 din me delivery. Mobile OTP verification is website par <strong>nahi</strong> hai — website hai, app nahi.</p>
+            </div>
+            <div class="card" style="max-width:760px;margin-top:18px">
+              <h3 style="margin-top:0">Store Contact — Website Par Live</h3>
+              <p style="margin:0 0 6px"><strong>WhatsApp / Phone:</strong> <a href="tel:+919893658240">9893658240</a> &nbsp;•&nbsp; <a href="https://wa.me/919893658240?text=Namaste%2C%20mujhe%20Jogi%20Veda%20Hair%20Oil%20ke%20baare%20me%20jaanna%20hai." target="_blank" rel="noopener">wa.me/919893658240</a></p>
+              <p style="margin:0 0 6px"><strong>Email:</strong> <a href="mailto:help@jogiveda.in">help@jogiveda.in</a></p>
+              <p style="margin:0 0 6px"><strong>Address:</strong> 132/5, Scheme 54, Vijay Nagar, Indore (452010), MP, INDIA</p>
+              <p style="margin:0 0 6px"><strong>Hours:</strong> 9 AM to 7 PM</p>
+              <p class="small" style="margin:0"><strong>Return Policy:</strong> Return sirf tab hoga jab packing kholi na gayi ho, aur delivery ke 3 days ke andar. Damaged, wrong ya duplicate product return nahi kiya jayega.</p>
+            </div>
+            <div class="card" style="max-width:860px;margin-top:18px">
+              <h3 style="margin-top:0">AI Access — robots.txt / sitemap.xml / llms.txt (sirf Admin ke liye)</h3>
+              <p class="small">Ye files <strong>main website par kahin nahi dikhti</strong> — na menu me, na footer me, na koi page par. Ye sirf apne slug se khulti hain: <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>. AI ke liye <strong>100% OPEN</strong> hai — search, answer aur training bots sab Allow hain; sirf <code>/admin/</code>, <code>/account/</code>, <code>/checkout/</code> private hain. Neeche wahi content hai jo slug par khulta hai — yahan se verify kar sakte ho.</p>
+              <p style="margin:14px 0 6px"><strong>robots.txt</strong> — <a href="/robots.txt" class="link-btn" data-nav="file-robots">Slug par kholo →</a></p>
+              <pre class="spec" id="admAiRobots" style="max-height:300px;overflow:auto"></pre>
+              <p style="margin:18px 0 6px"><strong>sitemap.xml</strong> — <a href="/sitemap.xml" class="link-btn" data-nav="file-sitemap">Slug par kholo →</a></p>
+              <pre class="spec" id="admAiSitemap" style="max-height:260px;overflow:auto"></pre>
+              <p style="margin:18px 0 6px"><strong>llms.txt</strong> — <a href="/llms.txt" class="link-btn" data-nav="file-llms">Slug par kholo →</a></p>
+              <pre class="spec" id="admAiLlms" style="max-height:260px;overflow:auto"></pre>
+              <p style="margin:18px 0 6px"><strong>llms-full.txt</strong> — <a href="/llms-full.txt" class="link-btn" data-nav="file-llmsfull">Slug par kholo →</a></p>
+              <pre class="spec" id="admAiLlmsFull" style="max-height:260px;overflow:auto"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:48px">Landing pages — Meta Ads ke 5 alag URL (copy karke ad me lagao)</h2>
+      <p style="max-width:820px">Har problem/angle ka apna page hai. Price (₹499), cart aur checkout sab pages par ek hi hai. UTM sirf tracking ke liye hai — headline har page ki fixed hai. Saare pages <code>noindex</code> hain.</p>
+      <div class="adm-scroll">
+      <table class="adm-table">
+        <tr><th>Page</th><th>URL — ad me yahi lagana hai</th><th>H1 (ad se match)</th><th>Action</th></tr>
+        <tr><td><strong>Hair Fall</strong></td><td><code>https://<span class="fill">[FILL: DOMAIN]</span>/landing/hair-fall</code></td><td>Baal Jhadna Kam Karo — Jadon Se Mazboot Banao</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/hair-fall">URL Dikhao</button> <a href="/landing/hair-fall" class="btn btn-primary btn-sm" data-nav="landing-hair-fall">Preview</a></td></tr>
+        <tr><td><strong>Dandruff</strong></td><td><code>https://<span class="fill">[FILL: DOMAIN]</span>/landing/dandruff</code></td><td>Dandruff Aur Rusi Me Faydemand — Jogi Veda</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/dandruff">URL Dikhao</button> <a href="/landing/dandruff" class="btn btn-primary btn-sm" data-nav="landing-dandruff">Preview</a></td></tr>
+        <tr><td><strong>Hair Growth</strong></td><td><code>https://<span class="fill">[FILL: DOMAIN]</span>/landing/hair-growth</code></td><td>Ghane, Lambe, Mazboot Baal — 18 Jadi-Bootiyan</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/hair-growth">URL Dikhao</button> <a href="/landing/hair-growth" class="btn btn-primary btn-sm" data-nav="landing-hair-growth">Preview</a></td></tr>
+        <tr><td><strong>18 Herbs</strong></td><td><code>https://<span class="fill">[FILL: DOMAIN]</span>/landing/18-herbs</code></td><td>18 जड़ी-बूटियाँ, एक ही समाधान</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/18-herbs">URL Dikhao</button> <a href="/landing/18-herbs" class="btn btn-primary btn-sm" data-nav="landing-18-herbs">Preview</a></td></tr>
+        <tr><td><strong>Founder</strong></td><td><code>https://<span class="fill">[FILL: DOMAIN]</span>/landing/founder</code></td><td>Khandani Vaidya Jitendra Jogi Ka Jogi Veda</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/founder">URL Dikhao</button> <a href="/landing/founder" class="btn btn-primary btn-sm" data-nav="landing-founder">Preview</a></td></tr>
+        </table>
+      </div>
+
+      <div class="note-box" style="margin-top:32px;max-width:900px">
+        <strong>Template — har naye product ke liye yehi flow banega: Shop → Product Page → Ingredients Details</strong>
+        <p style="margin:8px 0 0">Jo system Hair Oil ke liye bana hai, wahi har naye product ke liye copy hoga — Shop me product card, card se usi product ka Product Page, aur Product Page se usi product ki Ingredients Details. Naya product tabhi add hoga jab user uska naam, photo, price aur ingredients de — bina diye koi product ya ingredient invent nahi hoga.</p>
+      </div>
+      
+      </div><!-- /adminApp -->
+    </div>
+  </section>
+</div>

@@ -1,0 +1,143 @@
+<!-- Sticky mobile CTA -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="sc-price"><span id="stickyPack">1 Bottle — 100 ml</span><br />₹499 • Free Delivery • 7 Din Me • COD</div>
+  <button class="btn btn-primary" id="stickyAdd">Add to Cart</button>
+</div>
+
+<!-- WhatsApp float -->
+<button class="wa-float" id="waFloat" aria-label="WhatsApp par baat karo">
+  <img class="wa-logo-img" src="/media/814b9a87947be111.webp" alt="WhatsApp" /><span>Founder/Support se baat karo</span>
+</button>
+
+<!-- Cart drawer -->
+<div class="drawer" id="cartDrawer" aria-hidden="true">
+  <div class="scrim" id="cartScrim"></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:24px">Aapka Cart</h2>
+      <button class="icon-btn" id="cartClose" aria-label="Band karo">✕</button>
+    </div>
+    <div id="cartItems" style="margin-top:18px"></div>
+    <div id="cartEmpty">
+      <p>Cart khaali hai. Pehle tel try karo — 100 ml, COD ke saath.</p>
+      <a href="/products/jogi-veda-natural-hair-oil-100ml" class="btn btn-primary btn-block" data-nav="product">Product Dekho</a>
+    </div>
+    <div id="cartFoot" style="display:none;margin-top:20px">
+      <p class="small">Hair Oil 1 Bottle ki price <strong>₹499</strong> hai — <strong>Free Delivery</strong>, delivery <strong>7 din</strong> me. Pack of 2 / 3 ki price abhi <span class="fill">[FILL: COMBO_PRICE]</span> hai, isliye checkout ke liye single bottle chunein. Payment: Razorpay — UPI / Card / NetBanking / Wallet + COD.</p><p id="cartTotal" style="font-weight:800;color:var(--green-deep)"></p>
+      <button class="btn btn-green btn-block" id="checkoutBtn">Checkout — Login + Delivery Details ke Baad Order Confirm</button>
+      <p class="small" style="margin:8px 0 0">Checkout par pehle <strong>login</strong> hoga (Google ya Email + Password), phir <strong>Delivery Details</strong> — mobile number aur address dono mandatory hain (mobile par koi OTP nahi), phir <strong>Razorpay / COD payment</strong>. Bina login aur details ke order confirm nahi hoga.</p>
+      <button class="btn btn-ghost btn-block" id="clearCart" style="margin-top:10px">Cart Khaali Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Login / Signup Modal — sirf Google + Email (Mobile OTP NAHI hai) -->
+<div class="auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-label="Login Signup">
+  <div class="scrim" id="authScrim"></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <h2 style="margin:0;font-size:26px">Login / Signup</h2>
+        <p class="small" style="margin:4px 0 0">Jogi Veda account — order, address aur fast checkout ke liye.</p>
+      </div>
+      <button class="icon-btn" id="authClose" aria-label="Band karo">✕</button>
+    </div>
+    <div class="auth-note" style="margin-top:14px">Google ya Email se login karein. Delivery Details par mobile number bharein.</div>
+    <p id="authPendingMsg" class="small" style="display:none;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700;color:var(--green-deep)"></p>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" data-tab-btn="google" class="sel">Google</button>
+      <button type="button" data-tab-btn="email">Email + Password</button>
+    </div>
+    <p class="small" style="margin:0 0 4px;text-align:center">Do hi tareeke hain — <strong>Google se Continue Karo</strong> (ek click) ya <strong>Email + Password</strong>. Kharidari ke liye login zaroori hai — guest checkout nahi hai.</p>
+
+    <!-- GOOGLE TAB -->
+    <div id="tab-google">
+      <p><strong>Google Login</strong> — ek click me apne Google (Gmail) account se login / signup karo. Google login aur Gmail login ek hi baat hai. Is step par mobile number <strong>nahi</strong> manga jayega — mobile sirf order ke time Delivery Details me lagega.</p>
+      <button class="btn-google" type="button" id="googleBtn">
+        <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Google se Continue Karo
+      </button>
+      
+    </div>
+
+    <!-- EMAIL TAB -->
+    <div id="tab-email" style="display:none">
+      <p class="small" style="margin:0 0 12px"><strong>Email + Password Login</strong> — koi bhi email chalega (Gmail, Yahoo, Outlook ya koi aur) + password. Ye Google login se alag hai. Signup me bhi mobile number <strong>nahi</strong> manga jata — mobile sirf Delivery Details (address) par mandatory hai.</p>
+      <div id="emailLoginBox">
+        <form id="emailLoginForm">
+          <div class="auth-err" id="emailLoginErr"></div>
+          <div class="auth-field"><label for="liEmail">Email *</label><input id="liEmail" type="email" autocomplete="email" placeholder="aapka@email.com" /></div>
+          <div class="auth-field"><label for="liPass">Password *</label><input id="liPass" type="password" autocomplete="current-password" placeholder="Password" /></div>
+          <button class="btn btn-green btn-block" type="submit">Email se Login Karo</button>
+        </form>
+        <p style="margin:10px 0 0"><button class="link-btn" type="button" id="forgotBtn">Password bhool gaye? (Forgot Password)</button></p>
+        <p class="small" id="forgotMsg" style="display:none">Password reset ke liye apna email daalein.</p>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0" />
+        <p style="margin:0">Naya account banana hai? <button class="link-btn" type="button" id="showSignupBtn">Signup Karo →</button></p>
+      </div>
+      <div id="emailSignupBox" style="display:none">
+        <form id="emailSignupForm">
+          <div class="auth-err" id="emailSignupErr"></div>
+          <div class="auth-field"><label for="suName">Poora Naam *</label><input id="suName" autocomplete="name" placeholder="Aapka naam" /></div>
+          <div class="auth-field"><label for="suEmail">Email *</label><input id="suEmail" type="email" autocomplete="email" placeholder="aapka@email.com" /></div>
+          <div class="auth-field"><label for="suPass">Password * (kam se kam 8 characters, 1 number)</label><input id="suPass" type="password" autocomplete="new-password" placeholder="Password banao" /></div>
+          <button class="btn btn-green btn-block" type="submit">Signup Karo — Account Banao</button>
+        </form>
+        <p class="small" style="margin:10px 0 0">Mobile number yahan nahi manga jayega — order karte time Delivery Details me mobile number mandatory hoga (bina OTP ke).</p>
+        <p style="margin:10px 0 0">Pehle se account hai? <button class="link-btn" type="button" id="showLoginBtn">Login Karo →</button></p>
+      </div>
+    </div>
+    <p class="small" style="margin:16px 0 0;text-align:center">Order karte time Delivery Details me diya gaya mobile number hi COD confirmation aur delivery updates ke liye use hoga — us par koi OTP verification nahi hoti.</p>
+  </div>
+</div>
+
+<!-- Checkout — Delivery Details + Razorpay Payment (Order Confirm se pehle, login ke baad) -->
+<div class="checkout-modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-label="Delivery Details, Payment aur Order Confirm">
+  <div class="scrim" id="checkoutScrim"></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <h2 style="margin:0;font-size:26px">Delivery Details</h2>
+        <p class="small" style="margin:4px 0 0">Order confirm karne se pehle delivery ki jaankari do — <strong>mobile number aur address dono mandatory</strong> hain. Mobile par koi OTP / verification nahi hoga.</p>
+      </div>
+      <button class="icon-btn" id="checkoutClose" aria-label="Band karo">✕</button>
+    </div>
+    <div id="checkoutFormWrap">
+      <div class="co-steps" aria-hidden="true"><span class="done">✓ 1. Login</span><span class="now">2. Delivery Details</span><span>3. Payment + Confirm</span></div>
+      <div class="co-summary" id="checkoutSummary"></div>
+      <div class="auth-note"><strong>Delivery Details:</strong> Yahan bhari hui delivery details aapke account me save hoti hain, aur confirm hua order Admin → Orders me turant dikhega.</div>
+      <div class="auth-err" id="coErr"></div>
+      <form id="deliveryForm" novalidate>
+        <div class="auth-field"><label for="coName">Full Name <span class="req">*</span></label><input id="coName" autocomplete="name" placeholder="Aapka poora naam" /></div>
+        <div class="auth-field"><label for="coMobile">Mobile Number <span class="req">* (Mandatory)</span></label><div class="mob-wrap"><span class="prefix">+91</span><input id="coMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" /></div><p class="small" style="margin:4px 0 0">Bina sahi 10-digit mobile number ke order confirm nahi hoga — COD confirmation aur delivery updates isi number par aayenge. Is number par <strong>koi OTP nahi jayega</strong>, verification nahi hogi.</p></div>
+        <div class="auth-field"><label for="coAddress">Full Address <span class="req">* (Mandatory)</span></label><textarea id="coAddress" rows="3" placeholder="Makan no., gali / mohalla, area, landmark"></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="auth-field"><label for="coPin">Pincode <span class="req">*</span></label><input id="coPin" inputmode="numeric" maxlength="6" placeholder="452001" /></div>
+          <div class="auth-field"><label for="coCity">City / Sheher <span class="req">*</span></label><input id="coCity" placeholder="Indore" /></div>
+        </div>
+        <p class="small" id="coHint" style="font-weight:700;color:var(--red-soft)">Payment tabhi khulega jab Mobile Number (10-digit) aur Full Address sahi se bhare honge.</p>
+        <button class="btn btn-green btn-block" type="submit" id="coConfirmBtn" disabled>Payment Par Jao → Razorpay / COD</button>
+        <p class="small" style="margin:10px 0 0;text-align:center">Payment: Razorpay (UPI / Card / NetBanking / Wallet) ya COD • Delivery 7 din me • Free Delivery</p>
+      </form>
+    </div>
+    <div id="checkoutPayWrap" style="display:none">
+      <div class="co-steps" aria-hidden="true"><span class="done">✓ 1. Login</span><span class="done">✓ 2. Delivery Details</span><span class="now">3. Payment + Confirm</span></div>
+      <div class="co-summary" id="paySummary"></div>
+      <p style="font-weight:800;color:var(--green-deep);margin:0 0 10px">Payment Method Chuno — Razorpay Secure Checkout</p>
+      <div id="payMethods"></div>
+      <div class="auth-err" id="payErr"></div>
+      <button class="btn btn-green btn-block" type="button" id="payConfirmBtn">Order Confirm Karo</button>
+      <p style="margin:10px 0 0;text-align:center"><button class="link-btn" type="button" id="payBackBtn">← Delivery Details Par Wapas Jao</button></p>
+      <p class="small" style="margin:6px 0 0;text-align:center">Online payment Razorpay ke secure page par hoga. COD par paisa delivery ke time dena hai.</p>
+    </div>
+    <div id="checkoutDone" style="display:none">
+      <div class="co-steps" aria-hidden="true"><span class="done">✓ 1. Login</span><span class="done">✓ 2. Delivery Details</span><span class="done">✓ 3. Payment + Confirm</span></div>
+      <div class="co-summary" id="checkoutDoneSummary"></div>
+      <p class="small">Order details Mera Account → Mere Orders me milengi.</p>
+      <button class="btn btn-primary btn-block" type="button" id="checkoutDoneBtn">Thik Hai — Shop Par Wapas</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
