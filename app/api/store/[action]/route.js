@@ -24,9 +24,16 @@ async function run(action,b,req){
  }
  switch(action){
   case 'owner':{
-    check(process.env.ADMIN_EMAIL&&process.env.ADMIN_PASSWORD_HASH,'Pehle npm run setup se owner banayein.',503);
-    const expected=process.env.ADMIN_PASSWORD_HASH;
-    check(typeof b.pass==='string'&&b.pass.length<=256&&same(email,process.env.ADMIN_EMAIL.toLowerCase())&&same(password(b.pass,expected.split('.')[0]),expected),'Owner email ya password galat hai.',401);
+    const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const secret = process.env.ADMIN_PASSWORD;
+    const legacyHash = process.env.ADMIN_PASSWORD_HASH;
+    check(ownerEmail && (secret || legacyHash), 'Owner login abhi configure nahi hai.', 503);
+    const denied = 'Owner email ya password galat hai.';
+    check(typeof b.pass === 'string' && b.pass.length > 0 && b.pass.length <= 256, denied, 401);
+    const matches = secret
+      ? same(b.pass, secret)
+      : same(password(b.pass, legacyHash.split('.')[0]), legacyHash);
+    check(same(email, ownerEmail) && matches, denied, 401);
     if(process.env.ADMIN_TOTP_SECRET)check(validOtp(process.env.ADMIN_TOTP_SECRET,b.otp),'Authenticator code check karein.',401);
     await login(1,'admin',req.url);return {};
   }
