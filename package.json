@@ -1,1 +1,29 @@
-{"name":"jogiveda-store","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24.0.0"},"scripts":{"dev":"next dev --webpack","build":"next build --webpack","start":"next start","setup":"node scripts/setup.mjs","test":"node --test tests/checkout.test.mjs"},"dependencies":{"next":"16.4.6","react":"19.3.0","react-dom":"19.3.0"}}
+{
+  "name": "jogiveda-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test tests/checkout.test.mjs",
+    "preview": "npm run build:worker && wrangler preview --ignore-base-config",
+    "deploy": "npm run build:worker && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "build:worker": "node scripts/check-worker-env.mjs && opennextjs-cloudflare build"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
+    "wrangler": "^4.168.0"
+  }
+}

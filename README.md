@@ -1,6 +1,12 @@
 # Jogi Veda
 
-Next.js App Router storefront converted from the supplied Jogi Veda HTML. Product photography, Hindi and Roman Hindi editorial copy, responsive CSS, and the original Google Fonts are in the project. The owner panel and customer accounts use the same SQLite database.
+The Next.js storefront, customer accounts and owner panel share a Cloudflare D1 database on Workers. Local Node.js development uses SQLite.
+
+## Cloudflare deployment
+
+Workers Builds follows `main` with the repository root set to `/` and the deploy command set to `npm run deploy`. Build from a clean checkout. The public images are included as Worker Static Assets. The production D1 binding is `DB` (`jogiveda-store`). Apply new SQL migrations with `npx wrangler d1 migrations apply jogiveda-store --remote` before deploying code that requires them. Previews use a separate database, `jogiveda-preview`.
+
+Set the owner's `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` in the Worker's **Settings → Variables and Secrets**. Use the salted hash produced by the local setup script. Configure any enabled payment, mail and Google services using the variable names below. Keep secret values in the Worker settings. When switching to a custom domain, update `vars.SITE_URL` in `wrangler.jsonc` and the callback URLs at the relevant providers.
 
 ## Run on Windows
 

@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "jogiveda",
+  "main": ".open-next/worker.js",
+  "workers_dev": true,
+  "keep_vars": true,
+  "vars": {
+    "SITE_URL": "https://jogiveda.adhacker6267.workers.dev"
+  },
+  "upload_source_maps": true,
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jogiveda-store",
+      "database_id": "4db83b67-bb3b-48a0-b5eb-a17a12dee20f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "jogiveda"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  },
+  "previews": {
+    "vars": {
+      "JOGI_PREVIEW": "1",
+      "JOGI_PREVIEW_SUFFIX": "adhacker6267.workers.dev"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "jogiveda-preview",
+        "database_id": "a94b8ce4-a7c7-45b1-a3f1-cb0c9685760f",
+        "migrations_dir": "migrations"
+      }
+    ]
+  }
+}

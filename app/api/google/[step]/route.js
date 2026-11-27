@@ -1,12 +1,12 @@
 import { cookies } from 'next/headers';
 import { randomBytes } from 'node:crypto';
-import { db, origin, settings, check, same } from '../../../../lib/store';
+import { createGoogleUser, findGoogleUser, origin, settings, check, same } from '../../../../lib/store';
 import { login } from '../../../../lib/http';
 export async function GET(req,{params}){
- const {step}=await params,base=origin(),jar=await cookies();
+ const {step}=await params,base=origin(req.url),jar=await cookies();
  try{
   const id=process.env.GOOGLE_CLIENT_ID,secret=process.env.GOOGLE_CLIENT_SECRET;
-  check(settings().googleLogin&&id&&secret,'Google login abhi configure nahi hai.');
+  check((await settings()).googleLogin&&id&&secret,'Google login abhi configure nahi hai.');
   const redirect_uri=base+'/api/google/callback';
   if(step==='start'){
    const state=randomBytes(32).toString('hex');
@@ -19,9 +19,12 @@ export async function GET(req,{params}){
   check(r.ok,'Google login dobara karein.');const token=await r.json();
   const info=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+token.access_token},cache:'no-store'});
   const u=await info.json();check(info.ok&&u.email_verified===true&&u.email&&u.sub,'Verified Google account chahiye.');
-  const sql=db();let row=sql.prepare('SELECT id FROM users WHERE google=?').get(u.sub);
-  if(!row){const result=sql.prepare('INSERT OR IGNORE INTO users(email,name,google) VALUES(?,?,?)').run(u.email.toLowerCase(),u.name||u.email,u.sub);check(result.changes,'Is email ka account pehle se hai. Email + Password se login karein.');row={id:Number(result.lastInsertRowid)};}
-  await login(row.id,'user');return Response.redirect(base+'/account?google=success');
+  let row=await findGoogleUser(u.sub);
+  if(!row){
+   row=await createGoogleUser(u.email.toLowerCase(),u.name||u.email,u.sub);
+   check(row?.id,'Is email ka account pehle se hai. Email + Password se login karein.');
+  }
+  await login(row.id,'user',req.url);return Response.redirect(base+'/account?google=success');
  }catch(e){return Response.redirect(base+'/account?message='+encodeURIComponent(e.status?e.message:'Google login complete nahi hua.'));}
 }
 
