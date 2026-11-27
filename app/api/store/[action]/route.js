@@ -88,7 +88,7 @@ async function run(action,b,req){
     let v=b.value;const p=await productById(Number(b.id));check(p,'Product nahi mila.',404);
     if(['price','stock'].includes(b.field)){v=Number(v);check(Number.isSafeInteger(v)&&v>=0&&v<=1000000,'Price ya stock check karein.');}
     else check(typeof v==='string'&&v.length<=3000,'Product details check karein.');
-    if(b.field==='img')check(!v||/^https:\/\/[^\s"]+$|^\/media\/[\w.-]+$/.test(v),'HTTPS image URL daalein.');
+    if(b.field==='img')check(!v||/^https:\/\/[^\s"]+$|^\/media\/[\w.-]+$|^\/api\/product-images\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(v),'HTTPS image URL daalein.');
     const next={...p,[b.field]:v};check(['Live','Coming Soon'].includes(next.status),'Status check karein.');
     if(next.status==='Live')check(next.name&&next.price>0&&(next.id===1||(next.img&&next.ingredients)),'Publish karne se pehle naam, photo, price aur ingredients bharein.');
     await updateProductField(p.id,b.field,v);break;

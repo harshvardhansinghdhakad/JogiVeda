@@ -5,6 +5,16 @@ function refreshAdmin(){
  const table=byId('admProductsTable');
  const rows=Array.from(table.rows);if(rows.length)rows[0].insertAdjacentHTML('beforeend','<th>Image URL / Ingredients</th>');
  rows.slice(1).forEach((row,i)=>{const p=state.products[i];row.insertAdjacentHTML('beforeend','<td><input type="text" aria-label="Image URL" placeholder="https://…" data-prod="'+i+'" data-field="img" value="'+esc(p.img||'')+'"><textarea aria-label="Ingredients" data-prod="'+i+'" data-field="ingredients">'+esc(p.ingredients||'')+'</textarea></td>');});
+ if(state.imageUploads) rows.slice(1).forEach((row, index) => {
+  const label = document.createElement('label');
+  label.textContent = 'Photo upload (JPG, PNG, WebP · 5 MB)';
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/jpeg,image/png,image/webp';
+  input.dataset.uploadIndex = index;
+  label.append(input);
+  row.lastElementChild.append(label);
+ });
  if(!state.settings.content.headline)byId('cntHeadline').value=byId('dashHeadline').textContent;
  if(!state.settings.content.announce)byId('cntAnnounce').value=byId('announceBar').textContent;
 }
@@ -31,6 +41,17 @@ function startAdmin(){
  document.addEventListener('change',async e=>{
   const el=e.target;
   try{
+   if(el.matches('[data-upload-index]') && el.files[0]){
+    const file = el.files[0], product = state.products[Number(el.dataset.uploadIndex)];
+    if(file.size > 5*1024*1024) throw Error('Photo 5 MB se chhoti honi chahiye.');
+    el.disabled = true;
+    const response = await fetch('/api/product-images/'+product.id, { method:'POST',body:file });
+    if(!response.ok) throw Error('Photo upload nahi hua. JPG, PNG ya WebP photo dobara chunein.');
+    product.img = (await response.json()).url;
+    refreshAdmin();
+    showToast('Photo save ho gaya.');
+    return;
+   }
    if(el.matches('.adm-status'))await adminUpdate('status',{id:Number(el.dataset.oid.slice(2)),status:el.value});
    if(el.matches('[data-prod]')){
     const idx=Number(el.dataset.prod);

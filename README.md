@@ -10,6 +10,8 @@ Set the owner's `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` in the Worker's **Settin
 
 ## Run on Windows
 
+For owner photo uploads, enable R2 in the dashboard, create the private bucket `jogiveda-product-images`, enable the `PRODUCT_IMAGES` binding line in `wrangler.jsonc` and deploy. The Products panel then accepts JPG, PNG and WebP photographs up to 5 MiB. The Worker serves uploaded photos without a public bucket domain.
+
 Use Node.js 24 or later. Extract the whole archive, then double-click **Install-JogiVeda.cmd** in the extracted folder. The installer copies the project into **C:\Local projects\JogiVeda**, installs the pinned dependencies, asks for the owner email, and displays a generated password once. Save the password. The installer stops if the target folder already exists.
 
 You can also start directly from the extracted JogiVeda directory.

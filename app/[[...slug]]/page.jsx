@@ -5,6 +5,7 @@ import {pageFor,routes,fragment,renderShop,itemBody,applyContent} from '../../li
 import brand from '../../content/brand.json';
 import faq from '../../content/faq.json';
 import Client from '../store-client';
+import { productImages } from '../../lib/product-images';
 export const dynamic='force-dynamic';
 const safeJSON=x=>JSON.stringify(x).replace(/</g,'\\u003c');
 async function resolve(params){
@@ -28,6 +29,7 @@ export default async function Store({params}){
  const uid=await identity('user'),s=await settings(),all=await catalog(),primary=all[0];
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
  const state={view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:!!(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET)};
+ if(admin) state.imageUploads = Boolean(productImages());
  let body=p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id);
  if(p.id==='admin'&&!admin&&process.env.ADMIN_TOTP_SECRET)body=body.replace('<button class="btn btn-green btn-block"','<div class="auth-field"><label for="admOtp">Authenticator code</label><input id="admOtp" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div><button class="btn btn-green btn-block"');
  if(p.id==='shop')body=renderShop(body,all);

@@ -8,6 +8,8 @@
     "SITE_URL": "https://jogiveda.adhacker6267.workers.dev"
   },
   "upload_source_maps": true,
+  // After enabling R2 and creating the private jogiveda-product-images bucket, enable:
+  // "r2_buckets": [{ "binding": "PRODUCT_IMAGES", "bucket_name": "jogiveda-product-images" }],
   "compatibility_date": "2026-11-26",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
