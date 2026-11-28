@@ -7,6 +7,8 @@ import {
  saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
 } from '../../../../lib/store';
 import { identity,login,logout } from '../../../../lib/http';
+import { verifyGoogleIdentity } from '../../../../lib/firebase-google';
+import { findGoogleUser, createGoogleUser } from '../../../../lib/store';
 const safeUser=async()=>{const id=await identity('user');check(id,'Pehle login karein.',401);return id;};
 const emailOK=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)&&e.length<=254;
 const passOK=p=>typeof p==='string'&&p.length>=8&&p.length<=128&&/\d/.test(p);
@@ -18,11 +20,23 @@ async function gateway(route,keys,data){
 async function run(action,b,req){
  const s=await settings();
  const email=typeof b.email==='string'?b.email.trim().toLowerCase():'';
- if(['signup','login','owner','forgot','reset'].includes(action)){
+ if(['signup','login','owner','forgot','reset','google-login'].includes(action)){
    await rate(action+':'+(req.headers.get('cf-connecting-ip')||req.headers.get('x-real-ip')||'local'),80);
    if(email)await rate(action+':'+email);
  }
  switch(action){
+  case 'google-login': {
+    check(req.headers.get('origin') === origin(req.url), 'Request origin does not match SITE_URL.', 403);
+    check(s.googleLogin, 'Google login abhi band hai.', 403);
+    const account = await verifyGoogleIdentity(b.idToken);
+    let user = await findGoogleUser(account.providerId);
+    if (!user) {
+      user = await createGoogleUser(account.email, account.name, account.providerId) || await findGoogleUser(account.providerId);
+      check(user, 'Is email ka account pehle se hai. Email aur password se login karein.', 409);
+    }
+    await login(user.id, 'user', req.url);
+    return {user: await userInfo(user.id), orders: await listOrders(user.id)};
+  }
   case 'owner':{
     const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const secret = process.env.ADMIN_PASSWORD;

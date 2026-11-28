@@ -1,9 +1,11 @@
 'use client';
 import {useEffect} from 'react';
+import {googleIdToken} from './google-signin';
 export default function Client({admin}){
  useEffect(()=>{
    if(window.jogiStarted)return;
    window.jogiStarted=true;
+   window.jogiGoogleIdToken=googleIdToken;
    async function start(){
     for(const src of ['/store.js','/ui.js',...(admin?['/admin-ui.js','/admin.js']:[])]){
       await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.body.append(s);});

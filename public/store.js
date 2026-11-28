@@ -52,6 +52,9 @@ function addToCart(label,n=1){
 async function doLogout(){await api('logout');navigate('home');}
 async function authenticate(signup){
  const data=await api(signup?'signup':'login',signup?{name:value('suName'),email:value('suEmail'),pass:byId('suPass').value}:{email:value('liEmail'),pass:byId('liPass').value});
+ finishLogin(data);
+}
+function finishLogin(data){
  state.user=data.user;state.orders=data.orders||[];updateAuthUI();renderAccount();closeAuth();
  const next=pendingAfterLogin;pendingAfterLogin=null;if(next)next();else showToast('Namaste, '+state.user.name);
 }
@@ -99,10 +102,10 @@ function startStore(){
  const q=new URLSearchParams(location.search);if(q.has('message')){sessionStorage.removeItem('jv_pending_intent');sessionStorage.removeItem('jv_google_return');showToast(q.get('message'));}
  bind('adminLoginForm','submit',async()=>{await api('owner',{email:value('admEmail'),pass:byId('admPass').value,otp:value('admOtp')});location.reload();},'adminLoginErr');
  bind('emailSignupForm','submit',()=>authenticate(true),'emailSignupErr');bind('emailLoginForm','submit',()=>authenticate(false),'emailLoginErr');
- bind('googleBtn','click',()=>{
-  if(!state.google)throw Error('Google login setup baaki hai. Email + Password se login karein.');
-  if(pendingAfterLogin){sessionStorage.setItem('jv_pending_intent',JSON.stringify(pendingIntent));pendingAfterLogin=null;sessionStorage.setItem('jv_google_return',location.pathname+location.search);}
-  location.assign('/api/google/start');
+ bind('googleBtn','click',async()=>{
+  if(!state.google)throw Error('Google login abhi band hai.');
+  const idToken=await window.jogiGoogleIdToken();
+  finishLogin(await api('google-login',{idToken}));
  });
  if(q.get('google')!=='success'&&state.user&&sessionStorage.getItem('jv_pending_intent')){const intent=JSON.parse(sessionStorage.getItem('jv_pending_intent'));sessionStorage.removeItem('jv_pending_intent');if(intent?.label)addToCart(intent.label,intent.n||1);if(intent?.checkout)openDeliveryCheckout();}
  if(q.get('google')==='success'){const path=sessionStorage.getItem('jv_google_return');sessionStorage.removeItem('jv_google_return');if(path&&path.startsWith('/')&&!path.startsWith('//'))location.replace(path);}
