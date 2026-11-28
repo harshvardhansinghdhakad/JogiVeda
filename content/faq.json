@@ -9,7 +9,7 @@
   ],
   [
     "Price kya hai?",
-    "1 bottle (100 ml) ₹499, 2 bottles ₹899 aur 3 bottles ₹1349. Har pack par free delivery hai."
+    "1 bottle (100 ml) {{price1}}, 2 bottles {{price2}} aur 3 bottles {{price3}}. Har pack par free delivery hai."
   ],
   [
     "COD available hai?",

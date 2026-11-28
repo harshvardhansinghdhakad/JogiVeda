@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {db,reserve,catalog,newSession,session,hash,saveAddress,delivery,userInfo} from '../lib/store.js';
+import {db,reserve,catalog,saveDiscounts,listOrders,newSession,session,hash,saveAddress,delivery,userInfo} from '../lib/store.js';
 const dir=mkdtempSync(path.join(tmpdir(),'jogiveda-test-'));
 process.env.DATA_DIR=dir;
 after(()=>{db().close();rmSync(dir,{recursive:true,force:true});});
@@ -44,3 +44,25 @@ test('mixed packs charge per pack, reserve bottles once, and reject insufficient
  assert.equal((await catalog())[0].stock,stock-8);
 });
 
+
+test('new products inherit product discounts, support overrides, and limit the whole order to ten units',async()=>{
+ const uid=Number(db().prepare('INSERT INTO users(email,name) VALUES(?,?)').run('discount@example.test','Buyer').lastInsertRowid);
+ const product=Number(db().prepare("INSERT INTO products(name,pack,img,ingredients,price,stock,status) VALUES('New oil','100 ml','','',100,25,'Live')").run().lastInsertRowid);
+ const overrides=Array(10).fill(null);
+ overrides[2]=1500;
+ await saveDiscounts(product,1000,overrides);
+ const p=(await catalog()).find(row=>row.id===product);
+ assert.equal(p.offers.length,10);
+ assert.deepEqual(p.offers[2],{pack:3,original:300,bps:1500,override:1500,price:255});
+ assert.equal(p.offers[9].price,900);
+ const checkout={nonce:'discount-order-boundary',method:'COD',delivery:{name:'Buyer',addr:'Example lane',city:'Indore',pin:'452010',mob:'9876501234'},items:[{id:product,qty:1,pack:10,price:900}]};
+ await assert.rejects(reserve(uid,{...checkout,items:[...checkout.items,{id:1,qty:1,pack:1,price:499}]}),/10 units/);
+ const order=await reserve(uid,checkout);
+ assert.equal(order.amount,900);
+ assert.equal((await catalog()).find(row=>row.id===product).stock,15);
+ await saveDiscounts(product,2000,Array(10).fill(null));
+ await assert.rejects(reserve(uid,{...checkout,nonce:'different-order-after-price-change'}),/Price badal/);
+ assert.equal((await listOrders(uid))[0].amount,900);
+ assert.equal((await catalog()).find(row=>row.id===product).offers[2].price,240);
+ await assert.rejects(saveDiscounts(product,10000,overrides));
+});

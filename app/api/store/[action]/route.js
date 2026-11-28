@@ -4,7 +4,7 @@ import {
  origin, check, hash, same, password, settings, saveSetting, catalog, paymentKeys,
  statuses, rate, userInfo, listOrders, delivery, saveAddress, reserve, markPaid,
  findEmailUser, createEmailUser, addReset, resetPassword, removeAddress, orderByGateway,
- saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
+ saveDiscounts, saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
 } from '../../../../lib/store';
 import { identity,login,logout } from '../../../../lib/http';
 import { verifyGoogleIdentity } from '../../../../lib/firebase-google';
@@ -103,6 +103,7 @@ async function run(action,b,req){
     const r=await updateOrderStatus(Number(b.id),b.status);
     check(r.changes,'Order status cannot be changed.',409);break;
   }
+  case 'discounts': await saveDiscounts(Number(b.id),b.defaultBps,b.overrides);break;
   case 'add-product':await addProduct();break;
   case 'product':{
     const fields=['name','pack','price','stock','status','img','ingredients'];check(fields.includes(b.field),'Unknown product field.');

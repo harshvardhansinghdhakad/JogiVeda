@@ -10,8 +10,8 @@ function updateSticky(){
   else document.querySelector("#stickyCta .btn").textContent = "Order Now — COD";
 }
 function selectedPack(){
-  var r = document.querySelector('input[name="pack"]:checked');
-  return r ? r.value : "1 Bottle — 100 ml";
+  const picker=document.querySelector('#buyBox [data-pack-product]');
+  return picker ? 'item-'+picker.dataset.packProduct+':pack-'+picker.querySelector('select').value : '1 Bottle — 100 ml';
 }
 function openCart(){ document.getElementById("cartDrawer").classList.add("open"); }
 function closeCart(){ document.getElementById("cartDrawer").classList.remove("open"); }
@@ -24,6 +24,10 @@ document.addEventListener("click", function(e){
   if (e.target.closest(".lp-login-btn")){ handleAuthHeaderClick(); return; }
   var nav = e.target.closest("[data-nav]");
   if (nav && nav.tagName !== "A"){ e.preventDefault(); closeCart(); navigate(nav.getAttribute("data-nav")); return; }
+  const remove=e.target.closest('[data-remove-pack]');
+  if(remove){const i=cart.indexOf(remove.dataset.removePack);if(i>=0)cart.splice(i,1);renderCart();return;}
+  const addPack=e.target.closest('[data-add-pack]');
+  if(addPack){const picker=addPack.closest('[data-pack-product]');queueAdd('item-'+picker.dataset.packProduct+':pack-'+picker.querySelector('select').value,1);return;}
   var add = e.target.closest("[data-addcart]");
   if (add){ var al = add.getAttribute("data-addcart"); var aTxt = (add.textContent||""); if (aTxt.indexOf("Order Now") >= 0){ buyNowFlow(al, 1); } else { queueAdd(al,1); } return; }
   var buy = e.target.closest("[data-buynow]");
@@ -55,7 +59,7 @@ document.getElementById("stickyAdd")?.addEventListener("click", function(){
   else buyNowFlow("1 Bottle — 100 ml", 1);
 });
 document.getElementById("qtyMinus")?.addEventListener("click", function(){ qty = Math.max(1, qty-1); document.getElementById("qtyVal").textContent = qty; });
-document.getElementById("qtyPlus")?.addEventListener("click", function(){ qty = Math.min(9, qty+1); document.getElementById("qtyVal").textContent = qty; });
+document.getElementById("qtyPlus")?.addEventListener("click", function(){ qty = Math.min(Math.floor(10/packSize(selectedPack())), qty+1); document.getElementById("qtyVal").textContent = qty; });
 document.getElementById("pinCheck")?.addEventListener("click", function(){
   var v = document.getElementById("pincode").value.trim();
   var r = document.getElementById("pinResult");
@@ -75,19 +79,18 @@ document.getElementById("thumbs")?.addEventListener("click", function(e){
   main.src = b.getAttribute("data-src");
   main.alt = b.getAttribute("data-alt") || main.alt;
 });
-/* Variant selection highlight */
-document.getElementById("variantGroup")?.addEventListener("change", function(){
-  var labels = document.querySelectorAll("#variantGroup .variant");
-  for (var i=0;i<labels.length;i++){
-    var inp = labels[i].querySelector("input");
-    labels[i].classList.toggle("sel", inp.checked);
-    if (inp.checked) {
-      const price = packPrice(state.products.find(product => product.id === 1), packSize(inp.value));
-      document.getElementById("stickyPack").textContent = inp.value;
-      const displayPrice = price ? "₹" + price : "Abhi uplabdh nahi hai";
-      document.getElementById("prodPrice1").textContent = displayPrice;
-      document.getElementById("stickyPackPrice").textContent = displayPrice;
-    }
+document.addEventListener('change', function(e){
+  if(!e.target.matches('[data-pack-select]'))return;
+  const picker=e.target.closest('[data-pack-product]');
+  const product=state.products.find(p=>p.id===Number(picker.dataset.packProduct));
+  const offer=product.offers.find(o=>o.pack===Number(e.target.value));
+  const price=window.jogiPriceLabel(offer,true);
+  picker.querySelector('output').innerHTML=price;
+  if(picker.closest('#buyBox')){
+    byId('prodPrice1').innerHTML=price;
+    byId('stickyPackPrice').innerHTML=price;
+    byId('stickyPack').textContent='Pack of '+offer.pack;
+    qty=Math.min(qty,Math.floor(10/offer.pack));byId('qtyVal').textContent=qty;
   }
 });
 /* Landing pages: har page ki headline fixed hai — UTM sirf tracking ke liye hai, headline nahi badalta. */
@@ -186,12 +189,13 @@ function requireLogin(fn, kind){
 }
 function handleAuthHeaderClick(){ if (getUser()) navigate("account"); else openAuth("google"); }
 /* ---------- CHECKOUT ---------- */
-function buyNowFlow(label, n){ pendingIntent={label,n:n||1,checkout:true}; requireLogin(function(){ addToCart(label, n || 1); openDeliveryCheckout(); }, "order"); }
+function buyNowFlow(label, n){ pendingIntent={label,n:n||1,checkout:true}; requireLogin(function(){ if(addToCart(label, n || 1))openDeliveryCheckout(); }, "order"); }
 function proceedToCheckout(){
   if (!cart.length){ showToast("Cart khaali hai — pehle product cart me daalo."); return; }
   pendingIntent={checkout:true}; requireLogin(function(){ openDeliveryCheckout(); }, "checkout");
 }
 function openDeliveryCheckout(){
+  if(cartUnits()>10){showToast("Ek order mein adhiktam 10 units le sakte hain.");openCart();return;}
   var u = getUser();
   if (!u){ openAuth("google"); return; }
   if (!cart.length){ showToast("Cart khaali hai — pehle product cart me daalo."); return; }

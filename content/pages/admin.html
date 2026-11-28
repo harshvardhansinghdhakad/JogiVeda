@@ -38,7 +38,7 @@
             </div>
             <h3 style="margin-top:30px">Website Preview — Customer Ko Aisa Dikhta Hai</h3>
             <div class="site-preview">
-              <div class="sp-bar"><span>jogiveda — Live Website</span><span>₹499 • Free Delivery • 7 Din Me Delivery</span></div>
+              <div class="sp-bar"><span>jogiveda — Live Website</span><span>{{price1}} • Free Delivery • 7 Din Me Delivery</span></div>
               <div class="sp-body">
                 <img src="/media/ae93859ce990d1cf.webp" alt="Jogi Veda — Final Logo" />
                 <div class="sp-head" id="dashHeadline">बालों का झड़ना बंद करें और जड़ों से नए बाल उगाएँ</div>
@@ -69,6 +69,14 @@
             <p class="small" style="max-width:720px">Saare products ek list me — photo, naam, pack, price, stock (bottles) aur status. <strong>Price / Stock yahin badlo</strong> — Hair Oil ki price badalte hi Shop card aur Product page par bhi wahi price dikhegi. Stock sirf single bottle ki ginti me hai (Pack of 2 = 2 bottle kam).</p>
             <button class="btn btn-green" type="button" id="admAddProduct">+ Add Product</button>
             <div class="adm-scroll"><table class="adm-table" id="admProductsTable"></table></div>
+            <form id="packDiscountForm" class="card">
+              <h3>Pack Discounts</h3>
+              <label>Product <select id="discountProduct"></select></label>
+              <label>Product discount (%) <input id="defaultDiscount" type="number" min="0" max="99.99" step="0.01" required></label>
+              <p class="small">Kisi pack ki alag chhoot ke liye uski row bharein. Khaali row par product discount lagega. Final price nazdeeki rupaye mein hai (minimum ₹1).</p>
+              <div class="adm-scroll"><table class="adm-table"><thead><tr><th>Pack</th><th>Base price</th><th>Pack discount (%)</th><th>Final price</th></tr></thead><tbody id="discountRows"></tbody></table></div>
+              <button type="submit" class="btn btn-green">Save discounts</button>
+            </form>
             <p class="small">Add Product se nayi khaali row jud jayegi — naam, photo aur price user bharega, tabhi wo product Shop me live hoga. Abhi bina jaankari ke koi product invent nahi kiya gaya hai.</p>
           </div>
 
@@ -157,7 +165,7 @@
       </div>
 
       <h2 style="margin-top:48px">Landing pages — Meta Ads ke 5 alag URL (copy karke ad me lagao)</h2>
-      <p style="max-width:820px">Har problem/angle ka apna page hai. Price (₹499), cart aur checkout sab pages par ek hi hai. UTM sirf tracking ke liye hai — headline har page ki fixed hai. Saare pages <code>noindex</code> hain.</p>
+      <p style="max-width:820px">Har problem/angle ka apna page hai. Price ({{price1}}), cart aur checkout sab pages par ek hi hai. UTM sirf tracking ke liye hai — headline har page ki fixed hai. Saare pages <code>noindex</code> hain.</p>
       <div class="adm-scroll">
       <table class="adm-table">
         <tr><th>Page</th><th>URL — ad me yahi lagana hai</th><th>H1 (ad se match)</th><th>Action</th></tr>

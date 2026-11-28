@@ -1,7 +1,28 @@
 var adminFormsFilled=false;
 const ORDER_STATUSES=['New','Confirm','Packed','Shipped','Delivered','COD Collected'];
+function showDiscountProduct(){
+ const product=state.products.find(p=>p.id===Number(byId('discountProduct').value));
+ if(!product)return;
+ byId('defaultDiscount').value=product.defaultBps/100;
+ byId('discountRows').innerHTML=product.offers.map(o=>'<tr><td>'+o.pack+'</td><td>₹'+o.original+'</td><td><input aria-label="Pack '+o.pack+' discount percent" data-discount-pack="'+o.pack+'" type="number" min="0" max="99.99" step="0.01" placeholder="Product discount" value="'+(o.override===null?'':o.override/100)+'"></td><td data-discount-preview></td></tr>').join('');
+ previewDiscounts();
+}
+function previewDiscounts(){
+ const product=state.products.find(p=>p.id===Number(byId('discountProduct').value));
+ for(const input of document.querySelectorAll('[data-discount-pack]')){
+  const rate=input.value===''?byId('defaultDiscount'):input;
+  const base=product.price*Number(input.dataset.discountPack);
+  const bps=Math.round(rate.valueAsNumber*100);
+  const price=base?Math.max(1,Math.floor((base*(10000-bps)+5000)/10000)):0;
+  input.closest('tr').querySelector('[data-discount-preview]').textContent=rate.validity.valid?'₹'+price:'—';
+ }
+}
 function refreshAdmin(){
  renderAdmin();
+ const selector=byId('discountProduct'),selected=selector.value;
+ selector.innerHTML=state.products.map(p=>'<option value="'+p.id+'">'+esc(p.name||'Product #'+p.id)+'</option>').join('');
+ if(state.products.some(p=>String(p.id)===selected))selector.value=selected;
+ showDiscountProduct();
  const table=byId('admProductsTable');
  const rows=Array.from(table.rows);if(rows.length)rows[0].insertAdjacentHTML('beforeend','<th>Image URL / Ingredients</th>');
  rows.slice(1).forEach((row,i)=>{const p=state.products[i];row.insertAdjacentHTML('beforeend','<td><input type="text" aria-label="Image URL" placeholder="https://…" data-prod="'+i+'" data-field="img" value="'+esc(p.img||'')+'"><textarea aria-label="Ingredients" data-prod="'+i+'" data-field="ingredients">'+esc(p.ingredients||'')+'</textarea></td>');});
@@ -35,7 +56,14 @@ async function adminUpdate(action,body,keepProducts=false){
  showToast('Save ho gaya.');
 }
 function startAdmin(){
- refreshAdmin();let mode=state.settings.razorpay.mode;
+ refreshAdmin();
+ byId('discountProduct').addEventListener('change',showDiscountProduct);
+ byId('packDiscountForm').addEventListener('input',previewDiscounts);
+ bind('packDiscountForm','submit',async()=>{
+  const overrides=Array.from(document.querySelectorAll('[data-discount-pack]'),input=>input.value===''?null:Math.round(input.valueAsNumber*100));
+  await adminUpdate('discounts',{id:Number(byId('discountProduct').value),defaultBps:Math.round(byId('defaultDiscount').valueAsNumber*100),overrides});
+ });
+ let mode=state.settings.razorpay.mode;
  for(const button of document.querySelectorAll('[data-adm-tab]'))button.addEventListener('click',()=>switchAdminTab(button.dataset.admTab));
  document.addEventListener('click',e=>{const row=e.target.closest('tr.adm-row');if(!row||e.target.closest('select'))return;const detail=row.nextElementSibling;detail.style.display=detail.style.display==='table-row'?'none':'table-row';});
  document.addEventListener('change',async e=>{
@@ -56,6 +84,7 @@ function startAdmin(){
    if(el.matches('[data-prod]')){
     const idx=Number(el.dataset.prod);
     await adminUpdate('product',{id:state.products[idx].id,field:el.dataset.field,value:el.value},true);
+    if(el.dataset.field==='price'||el.dataset.field==='name')refreshAdmin();
     if(el.dataset.field==='img'){const row=el.closest('tr');const img=state.products[idx]?.img;if(row?.cells[0])row.cells[0].innerHTML=img?'<img class="adm-thumb" src="'+esc(img)+'" alt="" />':'<span class="adm-thumb-ph">Photo [FILL]</span>';}
    }
    const flags={setGoogleLogin:'googleLogin',setEmailLogin:'emailLogin',setMobileMandatory:'mobileMandatory',setCod:'cod',setFreeDelivery:'freeDelivery'};

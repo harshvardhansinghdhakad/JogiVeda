@@ -5,7 +5,6 @@ const value=id=>byId(id)?.value.trim()||'';
 const getSettings=()=>state.settings, getProducts=()=>state.products, getUser=()=>state.user;
 const getOrders=()=>state.orders, getUsers=()=>state.users;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hairOilPrice=()=>Number(state.products[0].price);
 var currentView=state.view,qty=1,pendingAfterLogin=null,pendingDelivery=null,cart=[];
 try{const saved=JSON.parse(localStorage.getItem('jv_cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>typeof x==='string').slice(0,99);}catch{}
 let busy=false,pendingIntent=null;
@@ -26,41 +25,40 @@ function bind(id,type,fn,errorId){
  });
 }
 function packSize(label){
- return label.startsWith('Pack of 2') ? 2 : label.startsWith('Pack of 3') ? 3 : 1;
+ const match=label.match(/:pack-(\d+)$|^Pack of (\d+)\b/);
+ return match ? Number(match[1]||match[2]) : 1;
 }
-function packPrice(product,pack){
- if(product?.status !== 'Live')return null;
- return pack===1 ? product.price : product['pack'+pack+'_price'];
-}
+function cartUnits(){ return cart.reduce((total,label)=>total+packSize(label),0); }
 function cartRows(){
  const rows=new Map();
  for(const label of cart){
-  const id=label.startsWith('item-') ? Number(label.slice(5)) : 1;
-  const pack=packSize(label), key=id+'-'+pack;
+  const item=label.match(/^item-(\d+)/);
+  const id=item?Number(item[1]):1, pack=packSize(label), key=id+'-'+pack;
   const existing=rows.get(key);
   if(existing){existing.qty++;continue;}
   const product=state.products.find(p=>p.id===id);
-  const name=id===1 ? (pack===1?'1 Bottle — 100 ml':'Pack of '+pack+' — 100 ml × '+pack) : product?.name||label;
-  rows.set(key,{id,pack,qty:1,price:packPrice(product,pack),label:name});
+  const offer=product?.offers.find(o=>o.pack===pack);
+  const price=product?.status==='Live' ? offer?.price : null;
+  rows.set(key,{id,pack,qty:1,price,offer,label:(product?.name||'Product')+' — Pack of '+pack,cartLabel:label});
  }
  return [...rows.values()];
 }
 function cartTotal(){return cartRows().reduce((sum,row)=>sum+row.price*row.qty,0);}
 function cartSummaryHtml(){
- return '<strong>Aapka Order</strong><br>'+cartRows().map(r=>esc(r.label)+' × '+r.qty+' — '+(r.price?'₹'+r.price*r.qty:'Abhi uplabdh nahi hai')).join('<br>')+'<br><strong>Total: ₹'+cartTotal()+'</strong> • Free Delivery • 7 din me delivery';
+ return '<strong>Aapka Order</strong><br>'+cartRows().map(r=>esc(r.label)+' × '+r.qty+' — '+(r.price?window.jogiPriceLabel(r.offer,true)+' × '+r.qty+' = ₹'+r.price*r.qty:'Abhi uplabdh nahi hai')).join('<br>')+'<br><strong>Total: ₹'+cartTotal()+'</strong> • Free Delivery • 7 din me delivery';
 }
 function renderCart(){
  localStorage.setItem('jv_cart',JSON.stringify(cart));
  const count=byId('cartCount');if(count){count.textContent=cart.length;count.style.display=cart.length?'flex':'none';}
  byId('cartEmpty').style.display=cart.length?'none':'block';byId('cartFoot').style.display=cart.length?'block':'none';
- byId('cartItems').innerHTML=cartRows().map(r=>'<div class="card" style="padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span><strong>'+esc(state.products.find(p=>p.id===r.id)?.name||r.label)+'</strong><br>'+esc(r.label)+'<br><span class="small">'+(r.price?'₹'+r.price+' × '+r.qty+' = ₹'+r.price*r.qty:'Abhi uplabdh nahi hai')+'</span></span><span class="badge green">× '+r.qty+'</span></div>').join('');
+ byId('cartItems').innerHTML=cartRows().map(r=>'<div class="card" style="padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span><strong>'+esc(state.products.find(p=>p.id===r.id)?.name||r.label)+'</strong><br>'+esc(r.label)+'<br><span class="small">'+(r.price?window.jogiPriceLabel(r.offer,true)+' × '+r.qty+' = ₹'+r.price*r.qty:'Abhi uplabdh nahi hai')+'</span></span><button type="button" class="btn btn-ghost btn-sm" data-remove-pack="'+esc(r.cartLabel)+'" aria-label="Remove one pack">−1</button></div>').join('');
  const unavailable=cartRows().some(row=>!row.price);
- byId('checkoutBtn').disabled=unavailable;
- byId('cartTotal').textContent=!cart.length?'':unavailable?'Cart mein ek product abhi uplabdh nahi hai.':'Total: ₹'+cartTotal()+' • Free Delivery • Delivery 7 din me';
+ byId('checkoutBtn').disabled=unavailable||cartUnits()>10;
+ byId('cartTotal').textContent=!cart.length?'':cartUnits()>10?'Ek order mein adhiktam 10 units. Cart se kuch packs hataayein.':unavailable?'Cart mein ek product abhi uplabdh nahi hai.':'Total: ₹'+cartTotal()+' • Free Delivery • Delivery 7 din me';
 }
 function addToCart(label,n=1){
- if(cart.length+n>99){showToast('Ek order me maximum 99 items le sakte hain.');return;}
- for(let i=0;i<n;i++)cart.push(label);renderCart();const prod=label.startsWith('item-')?state.products.find(x=>x.id===Number(label.slice(5))):null;showToast('Cart me joda gaya: '+(prod?.name||label));
+ if(cartUnits()+packSize(label)*n>10){showToast('Ek order mein adhiktam 10 units le sakte hain.');return false;}
+ for(let i=0;i<n;i++)cart.push(label);renderCart();showToast('Pack of '+packSize(label)+' cart mein joda gaya.');return true;
 }
 async function doLogout(){await api('logout');navigate('home');}
 async function authenticate(signup){
@@ -84,6 +82,7 @@ function checkoutKey(payload){
 async function confirmOrder(){
  if(busy)return;busy=true;byId('payConfirmBtn').disabled=true;hideErr('payErr');
  try{
+  if(cartUnits()>10)throw Error('Ek order mein adhiktam 10 units le sakte hain.');
   const selected=document.querySelector('[name=paymethod]:checked')?.value||'';
   if(!selected)throw Error('Payment method chunein.');
   const method=selected==='COD'?'COD':selected.replace(/^Razorpay \((.+)\)$/,'$1').toLowerCase();
@@ -141,7 +140,7 @@ function enableCatalogTools(){
  sort.add(new Option('Price — Low to High','asc'));sort.add(new Option('Price — High to Low','desc'));
  function apply(){
   const matching=cards.map((el,i)=>{const id=Number(el.querySelector('[data-addcart]')?.dataset.addcart?.replace('item-',''))||1;
-   const live=!!el.querySelector('[data-addcart]');const price=state.products.find(p=>p.id===id)?.price||0;
+   const live=!!el.querySelector('[data-addcart]');const price=state.products.find(p=>p.id===id)?.offers[0].price||0;
    el.hidden=!el.innerText.toLowerCase().includes(search.value.trim().toLowerCase())||(category.value==='live'&&!live)||(category.value==='soon'&&live);
    return {el,i,price:live?price:Infinity};
   });

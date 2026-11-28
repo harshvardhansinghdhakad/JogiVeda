@@ -19,15 +19,10 @@
           <h1 style="font-size:34px">Jogi Veda Natural Hair Oil — 100 ml</h1>
           <p class="hi" style="font-size:19px;color:var(--green-primary)">18 जड़ी-बूटियों के साथ — एक बार लगाओ, बालों के लिए संपूर्ण समाधान</p>
           <p><span class="badge green">New Launch</span> <span class="small">• Be the first to review — abhi koi rating nahi hai, isliye star nahi dikhaya gaya hai.</span></p>
-          <p class="price-teaser" style="font-size:24px"><span id="prodPrice1">₹499</span> &nbsp;<span class="badge">Free Delivery</span></p>
-          <p class="small">Inclusive of all taxes &nbsp;•&nbsp; Fixed Rate — koi MRP nahi, koi discount nahi &nbsp;•&nbsp; Delivery 7 din me</p>
+          <p class="price-teaser" style="font-size:24px"><span id="prodPrice1">{{price1}}</span> &nbsp;<span class="badge">Free Delivery</span></p>
+          <p class="small">Inclusive of all taxes &nbsp;•&nbsp; Delivery 7 din me</p>
 
-          <p style="font-weight:800;color:var(--green-deep);margin-bottom:4px">Pack chuno:</p>
-          <div class="variant-group" id="variantGroup">
-            <label class="variant sel"><input type="radio" name="pack" value="1 Bottle — 100 ml" checked /><span><span class="v-name">1 Bottle — 100 ml</span><br /><span class="v-sub">Pehli baar try karo • ₹499 • Free Delivery • 7 din me delivery</span></span></label>
-            <label class="variant"><input type="radio" name="pack" value="Pack of 2 — 100 ml x 2" /><span><span class="v-name">Pack of 2 — 100 ml × 2</span><br /><span class="v-sub">2 mahine ka routine • ₹899 • Free Delivery</span></span></label>
-            <label class="variant"><input type="radio" name="pack" value="Pack of 3 — 100 ml x 3" /><span><span class="v-name">Pack of 3 — 100 ml × 3</span> <span class="badge">Most Popular</span><br /><span class="v-sub">Premium Ritual Pack — family / gifting • ₹1349 • Free Delivery</span></span></label>
-          </div>
+          {{productPacks}}
 
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <span class="qty"><button id="qtyMinus" aria-label="Quantity kam karo">−</button><span id="qtyVal">1</span><button id="qtyPlus" aria-label="Quantity badhao">+</button></span>
@@ -45,7 +40,7 @@
           <p class="small" id="pinResult" style="display:none"></p>
           <button class="btn btn-ghost btn-block" data-wa>WhatsApp par Order Now</button>
 
-          <div class="note-box" style="margin-top:18px"><strong>Jogi Veda Hair Oil ki price kya hai?</strong> — 100 ml ki price ₹499 hai — Fixed Rate, Free Delivery, delivery 7 din me. COD aur UPI dono available hain.<br /><br /><strong>Jogi Veda Hair Oil kaise use karein?</strong> — Hafte me 2–3 baar, halka garam tel jadon me champi karo, 30 minute ya overnight rakho, phir mild shampoo se dho lo.</div>
+          <div class="note-box" style="margin-top:18px"><strong>Jogi Veda Hair Oil ki price kya hai?</strong> — 100 ml ki price {{price1}} hai, Free Delivery, delivery 7 din me. COD aur UPI dono available hain.<br /><br /><strong>Jogi Veda Hair Oil kaise use karein?</strong> — Hafte me 2–3 baar, halka garam tel jadon me champi karo, 30 minute ya overnight rakho, phir mild shampoo se dho lo.</div>
         </div>
       </div>
 
@@ -101,7 +96,7 @@
         <h2>Product FAQ</h2>
         <div style="margin-top:16px">
           <details class="faq"><summary>Jogi Veda Hair Oil kya hai?</summary><div class="faq-body">Ye ek Ayurvedic Natural Hair Oil hai, 100 ml. Isme 18 prakritik jadi-bootiyan hain.</div></details>
-          <details class="faq"><summary>Price kya hai?</summary><div class="faq-body">1 bottle (100 ml) ₹499, 2 bottles ₹899 aur 3 bottles ₹1349. Har pack par free delivery hai.</div></details>
+          <details class="faq"><summary>Price kya hai?</summary><div class="faq-body">1 bottle (100 ml) {{price1}}, 2 bottles {{price2}} aur 3 bottles {{price3}}. Har pack par free delivery hai.</div></details>
           <details class="faq"><summary>COD available hai?</summary><div class="faq-body">Haan, Cash on Delivery available hai. UPI, Card aur NetBanking bhi accepted hain.</div></details>
           <details class="faq"><summary>Kaise use karein?</summary><div class="faq-body">Hafte me 2–3 baar champi karo, 30 minute ya overnight rakho, mild shampoo se dho lo.</div></details>
           <details class="faq"><summary>Kya isme chemical hai?</summary><div class="faq-body">Nahi. Pack par likha hai — Chemical Free, Silicone Free, Paraben Free, Sulphate Free, No Mineral Oil.</div></details>

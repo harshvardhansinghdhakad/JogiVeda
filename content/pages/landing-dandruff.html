@@ -1,5 +1,5 @@
 <div class="view active" id="view-landing-dandruff">
-  <div class="landing-top">Free Delivery &nbsp;|&nbsp; 7 Din Me Delivery &nbsp;|&nbsp; COD Available &nbsp;|&nbsp; Jogi Veda Natural Hair Oil — ₹499</div><div class="lp-head"><span class="wordmark"><img class="logo-img" src="/media/ae93859ce990d1cf.webp" alt="Jogi Veda — Final Logo" width="1353" height="710" /></span><span class="lp-actions"><button class="lp-login-btn">Login</button><button class="icon-btn lp-wa-btn" aria-label="WhatsApp"><img class="wa-logo-img" src="/media/814b9a87947be111.webp" alt="WhatsApp" /></button><button class="icon-btn lp-cart-btn" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></button></span></div>
+  <div class="landing-top">Free Delivery &nbsp;|&nbsp; 7 Din Me Delivery &nbsp;|&nbsp; COD Available &nbsp;|&nbsp; Jogi Veda Natural Hair Oil — {{price1}}</div><div class="lp-head"><span class="wordmark"><img class="logo-img" src="/media/ae93859ce990d1cf.webp" alt="Jogi Veda — Final Logo" width="1353" height="710" /></span><span class="lp-actions"><button class="lp-login-btn">Login</button><button class="icon-btn lp-wa-btn" aria-label="WhatsApp"><img class="wa-logo-img" src="/media/814b9a87947be111.webp" alt="WhatsApp" /></button><button class="icon-btn lp-cart-btn" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></button></span></div>
   <section style="padding-top:24px">
     <div class="wrap" style="max-width:880px">
       <div class="grid2" style="align-items:center">
@@ -7,7 +7,7 @@
         <div>
           <h1 style="font-size:34px">Dandruff Aur Rusi Me Faydemand — Jogi Veda</h1>
           <p>Jogi Veda Natural Hair Oil — 18 jadi-bootiyan, 100 ml. Pack par likha hai — dandruff aur rusi me faydemand.</p>
-          <p class="price-teaser" style="font-size:24px">₹499</p>
+          <p class="price-teaser" style="font-size:24px">{{price1}}</p>
           <p class="small">Price Shop/Product wala hi hai — ek hi source se aata hai, landing par alag price kabhi nahi.</p>
           <p class="tick-line">✓ COD Available &nbsp; ✓ UPI Accepted &nbsp; ✓ Free Delivery &nbsp; ✓ 7 Din Me Delivery</p>
           <button class="btn btn-primary btn-block" data-addcart="1 Bottle — 100 ml (Dandruff Page)" style="margin-top:10px">Order Now</button>
@@ -62,10 +62,7 @@
       <div style="margin-top:48px">
         <h2>Pack chuno — Shop wala hi cart khulega</h2>
         <p class="small">Add to Cart dabate hi wahi cart khulta hai jo Shop/Product page par khulta hai — ek hi cart, ek hi price, ek hi checkout.</p>
-        <div class="pack-row"><span><strong>1 Bottle — 100 ml</strong><br /><span class="small">Pehli baar try • ₹499 • Free Delivery • 7 din me delivery</span></span><button class="btn btn-primary btn-sm" data-addcart="1 Bottle — 100 ml (Dandruff Page)">Add to Cart</button></div>
-        <div class="pack-row"><span><strong>Pack of 2 — 100 ml × 2</strong> <span class="badge">Most Popular</span><br /><span class="small">2 mahine ka routine • ₹899 • Shipping: Free Delivery</span></span><button class="btn btn-primary btn-sm" data-addcart="Pack of 2 — 100 ml x 2 (Dandruff Page)">Add to Cart</button></div>
-        <div class="pack-row"><span><strong>Pack of 3 — 100 ml × 3</strong><br /><span class="small">Premium Ritual Pack — family / gifting • ₹1349 • Shipping: Free Delivery</span></span><button class="btn btn-primary btn-sm" data-addcart="Pack of 3 — 100 ml x 3 (Dandruff Page)">Add to Cart</button></div>
-        <button class="btn btn-green btn-block" data-buynow="1 Bottle — 100 ml (Dandruff Page)" style="margin-top:6px">Buy Now — COD / UPI</button>
+        {{buyPacks}}
       </div>
 
       <div class="card" style="margin-top:40px">
@@ -90,7 +87,7 @@
     <div class="wrap" style="max-width:880px">
       <h2 class="hi">स्वस्थ बाल, खुशहाल आप!</h2>
       <p>Ek baar lagao, baalon ke liye sampoorna samadhan.</p>
-      <p class="price-teaser" style="color:var(--cream)">₹499 • Free Delivery • 7 Din Me Delivery • COD + UPI</p>
+      <p class="price-teaser" style="color:var(--cream)">{{price1}} • Free Delivery • 7 Din Me Delivery • COD + UPI</p>
       <button class="btn btn-primary" data-addcart="1 Bottle — 100 ml (Dandruff Page)">Order Now</button>
       <p style="margin-top:16px"><a href="/collections/all" class="btn btn-ghost btn-sm" data-nav="shop" style="color:var(--cream);border-color:var(--gold-light)">Shop par saare packs dekho →</a></p>
       <p class="small" style="color:#CFC39E;margin-top:18px"><span class="lp-foot-logo"><img src="/media/ae93859ce990d1cf.webp" alt="Jogi Veda" /></span>This product is not intended to diagnose, treat, cure, or prevent any disease. • <a href="/" data-nav="home" style="color:#E9DFC4">Back to website →</a></p>

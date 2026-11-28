@@ -36,7 +36,7 @@ Open http://localhost:3000 and http://localhost:3000/admin. Use the owner email 
 | Customer, password recovery, owner | /account, /reset-password, /admin |
 | Discovery | /robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt |
 
-The source sitemap listed the contact and blog URLs without corresponding HTML pages. Their bodies use the supplied contact details, ingredient descriptions and routine. Existing placeholders remain in **content/pages**, **content/footer.html**, and the reference copy in **lib/source-seo.js**. No placeholder-management fields were added. The two-bottle pack costs ₹899 and the three-bottle pack costs ₹1349. Inventory is reserved in bottles. The initial ₹499 price and stock of 120 come from the prototype and can be updated under Products. The live store starts with zero orders and zero customers.
+The source sitemap listed the contact and blog URLs without corresponding HTML pages. Their bodies use the supplied contact details, ingredient descriptions and routine. Existing placeholders remain in **content/pages**, **content/footer.html**, and the reference copy in **lib/source-seo.js**. No placeholder-management fields were added. Admins can configure a default discount per product and optional overrides for packs of 1–10 under Products → Pack Discounts. The final pack price rounds to the nearest rupee, with a minimum of ₹1 for a priced product. Each order supports up to 10 units across all items. The catalog validates the final price and reserves inventory at checkout. The initial ₹499 price and stock of 120 come from the prototype and can be updated under Products. The live store starts with zero orders and zero customers.
 
 ## Admin
 
