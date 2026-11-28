@@ -118,6 +118,7 @@ async function run(action,b,req){
     if(b.key==='content'){check(cleanText(b.value?.headline,260)&&cleanText(b.value?.announce,500),'Headline aur announcement bharein.');await saveSetting('content',{headline:b.value.headline,announce:b.value.announce});}
     else if(b.key==='razorpay'){
       const v=b.value;
+      check(!process.env.RAZORPAY_ENVIRONMENT || v?.mode===process.env.RAZORPAY_ENVIRONMENT,'Is Worker ke liye Live mode chunein.');
       check(['test','live'].includes(v?.mode)&&typeof v.keyId==='string'&&(!v.keyId||/^rzp_(test|live)_\w+$/.test(v.keyId)),'Razorpay Key ID check karein.');
       const methods={};
       for(const k of ['upi','card','netbanking','wallet','cod'])methods[k]=v.methods?.[k]===true;

@@ -44,6 +44,10 @@ Dashboard shows orders, sales, pending orders and inventory. Orders can be expan
 
 ## Configuration
 
+### Razorpay on jogiveda.in
+
+Use the existing `jogiveda` Worker's production secrets. Set `RAZORPAY_KEY_ID` to the live key ID beginning with `rzp_live_`, `RAZORPAY_LIVE_SECRET` to the corresponding API key secret, and `RAZORPAY_WEBHOOK_SECRET` to a separate random secret. In the Razorpay Live dashboard, enable automatic capture and register `https://jogiveda.in/webhooks/razorpay` for `payment.captured` and `order.paid` using that same webhook secret. Production checkout uses Live mode and the Worker key ID takes precedence over the admin form. Replace all three credential placeholders to enable online payments.
+
 Copy only needed settings from **.env.example** to **.env.local**. Restart Next after changing the environment. Set **SITE_URL** to the exact origin used by customers, including the local port where applicable. It drives canonicals, social cards, sitemap, OAuth callback, and same-origin requests.
 
 - Optional owner two-factor login uses an authenticator app. Provision the same random Base32 secret (at least 16 decoded bytes) in the authenticator and ADMIN_TOTP_SECRET. The owner login then requires its six-digit code.

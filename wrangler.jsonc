@@ -5,6 +5,7 @@
   "workers_dev": true,
   "keep_vars": true,
   "vars": {
+    "RAZORPAY_ENVIRONMENT": "live",
     "SITE_URL": "https://jogiveda.in",
     "SITE_ALIASES": "https://www.jogiveda.in,https://jogiveda.adhacker6267.workers.dev"
   },
