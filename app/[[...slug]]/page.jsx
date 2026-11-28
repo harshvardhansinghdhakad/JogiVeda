@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers } from '../../lib/store';
 import {identity} from '../../lib/http';
-import {pageFor,routes,fragment,renderShop,itemBody,applyContent} from '../../lib/pages';
+import {pageFor,routes,fragment,licenceDetails,renderShop,itemBody,applyContent} from '../../lib/pages';
 import brand from '../../content/brand.json';
 import faq from '../../content/faq.json';
 import Client from '../store-client';
@@ -38,6 +38,6 @@ export default async function Store({params}){
  if(p.id==='home'||p.id==='about')schema.push({...brand.org,url:origin(),logo:origin()+brand.org.logo});
  if(p.id==='product'||p.id==='item'){const product=p.product||primary;schema.push({...brand.product,name:product.name,description:p.product?.ingredients||brand.product.description,image:new URL(product.img||brand.image,origin()).href,offers:{...brand.product.offers,url:origin()+p.url,price:product.price,availability:'https://schema.org/'+(product.stock&&product.status==='Live'?'InStock':'OutOfStock')}});}
  if(p.id==='faq')schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.filter(([,a])=>!a.includes('[FILL')).map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:text.replaceAll('₹499','₹'+primary.price)}}))});
- return <><div className={landing?'landing-mode':undefined}>{!landing&&<Raw html={applyContent(header,s,primary)}/>}<main id="app"><Raw html={applyContent(body,s,primary)}/></main>{!landing&&<Raw html={applyContent(fragment('footer'),s,primary)}/>}<Raw html={applyContent(fragment('dialogs'),s,primary)}/></div>{schema.map((v,i)=><script key={i} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJSON(v)}}/>)}<script type="application/json" id="store-state" dangerouslySetInnerHTML={{__html:safeJSON(state)}}/><Client admin={admin}/></>;
+ return <><div className={landing?'landing-mode':undefined}>{!landing&&<Raw html={applyContent(header,s,primary)}/>}<main id="app"><Raw html={applyContent(body,s,primary)}/></main>{landing?<footer className="wrap small"><p>{licenceDetails}</p></footer>:<Raw html={applyContent(fragment('footer'),s,primary)}/>}<Raw html={applyContent(fragment('dialogs'),s,primary)}/></div>{schema.map((v,i)=><script key={i} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJSON(v)}}/>)}<script type="application/json" id="store-state" dangerouslySetInnerHTML={{__html:safeJSON(state)}}/><Client admin={admin}/></>;
 }
 
