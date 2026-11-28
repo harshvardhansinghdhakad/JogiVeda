@@ -81,7 +81,13 @@ document.getElementById("variantGroup")?.addEventListener("change", function(){
   for (var i=0;i<labels.length;i++){
     var inp = labels[i].querySelector("input");
     labels[i].classList.toggle("sel", inp.checked);
-    if (inp.checked) document.getElementById("stickyPack").textContent = inp.value;
+    if (inp.checked) {
+      const price = packPrice(state.products.find(product => product.id === 1), packSize(inp.value));
+      document.getElementById("stickyPack").textContent = inp.value;
+      const displayPrice = price ? "₹" + price : "Abhi uplabdh nahi hai";
+      document.getElementById("prodPrice1").textContent = displayPrice;
+      document.getElementById("stickyPackPrice").textContent = displayPrice;
+    }
   }
 });
 /* Landing pages: har page ki headline fixed hai — UTM sirf tracking ke liye hai, headline nahi badalta. */
@@ -238,7 +244,7 @@ function validateDelivery(){
 }
 function renderPayMethods(){
   var s = getSettings(); var m = {...s.razorpay.methods}; if (!state.online) for (const k of ["upi","card","netbanking","wallet"]) m[k]=false;
-  var total = cartSingleTotal();
+  var total = cartTotal();
   var opts = [];
   if (m.upi) opts.push({v:"Razorpay (UPI)", n:"UPI — Razorpay", d:"Google Pay / PhonePe / Paytm UPI — turant payment"});
   if (m.card) opts.push({v:"Razorpay (Card)", n:"Card — Razorpay", d:"Credit / Debit card se payment"});

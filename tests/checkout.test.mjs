@@ -29,3 +29,18 @@ test('COD orders use catalog prices, reserve once on retry, and roll back on an 
  assert.equal((await userInfo(uid)).mobile,'9876501234');
 });
 
+test('mixed packs charge per pack, reserve bottles once, and reject insufficient stock',async()=>{
+ const uid=Number(db().prepare('INSERT INTO users(email,name) VALUES(?,?)').run('packs@example.test','Pack buyer').lastInsertRowid);
+ const checkout={nonce:'mixed-packs-checkout-001',method:'COD',
+  delivery:{name:'Buyer',addr:'Example lane',city:'Indore',pin:'452010',mob:'9876501234'},
+  items:[{id:1,pack:1,qty:1,price:499},{id:1,pack:2,qty:2,price:899},{id:1,pack:3,qty:1,price:1349}]};
+ const stock=(await catalog())[0].stock;
+ const order=await reserve(uid,checkout);
+ assert.equal(order.amount,3646);
+ assert.equal((await reserve(uid,checkout)).id,order.id);
+ assert.equal((await catalog())[0].stock,stock-8);
+ await assert.rejects(reserve(uid,{...checkout,nonce:'invalid-pack-price-001',items:[{id:1,pack:3,qty:1,price:499}]}));
+ await assert.rejects(reserve(uid,{...checkout,nonce:'insufficient-bottles-001',items:[{id:1,pack:3,qty:99,price:1349}]}));
+ assert.equal((await catalog())[0].stock,stock-8);
+});
+

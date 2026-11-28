@@ -25,25 +25,38 @@ function bind(id,type,fn,errorId){
   finally{if(btn?.isConnected)btn.disabled=false;}
  });
 }
-function cartRows(){
- const counts=new Map();for(const label of cart)counts.set(label,(counts.get(label)||0)+1);
- return [...counts].map(([label,qty])=>{
-  const id=label.startsWith('item-')?Number(label.slice(5)):1;
-  const p=state.products.find(x=>x.id===id);
-  const pack=label.startsWith('Pack of 2')?2:label.startsWith('Pack of 3')?3:1;
-  return {id,pack,qty,price:pack===1&&p?.status==='Live'?p.price:null,label:id===1?label:p?.name||label};
- });
+function packSize(label){
+ return label.startsWith('Pack of 2') ? 2 : label.startsWith('Pack of 3') ? 3 : 1;
 }
-function cartSingleTotal(){return cartRows().reduce((v,r)=>v+(r.price||0)*r.qty,0);}
+function packPrice(product,pack){
+ if(product?.status !== 'Live')return null;
+ return pack===1 ? product.price : product['pack'+pack+'_price'];
+}
+function cartRows(){
+ const rows=new Map();
+ for(const label of cart){
+  const id=label.startsWith('item-') ? Number(label.slice(5)) : 1;
+  const pack=packSize(label), key=id+'-'+pack;
+  const existing=rows.get(key);
+  if(existing){existing.qty++;continue;}
+  const product=state.products.find(p=>p.id===id);
+  const name=id===1 ? (pack===1?'1 Bottle — 100 ml':'Pack of '+pack+' — 100 ml × '+pack) : product?.name||label;
+  rows.set(key,{id,pack,qty:1,price:packPrice(product,pack),label:name});
+ }
+ return [...rows.values()];
+}
+function cartTotal(){return cartRows().reduce((sum,row)=>sum+row.price*row.qty,0);}
 function cartSummaryHtml(){
- return '<strong>Aapka Order</strong><br>'+cartRows().map(r=>esc(r.label)+' × '+r.qty+' — '+(r.price?'₹'+r.price*r.qty:'Price: [FILL: COMBO_PRICE]')).join('<br>')+'<br><strong>Total: ₹'+cartSingleTotal()+'</strong> • Free Delivery • 7 din me delivery';
+ return '<strong>Aapka Order</strong><br>'+cartRows().map(r=>esc(r.label)+' × '+r.qty+' — '+(r.price?'₹'+r.price*r.qty:'Abhi uplabdh nahi hai')).join('<br>')+'<br><strong>Total: ₹'+cartTotal()+'</strong> • Free Delivery • 7 din me delivery';
 }
 function renderCart(){
  localStorage.setItem('jv_cart',JSON.stringify(cart));
  const count=byId('cartCount');if(count){count.textContent=cart.length;count.style.display=cart.length?'flex':'none';}
  byId('cartEmpty').style.display=cart.length?'none':'block';byId('cartFoot').style.display=cart.length?'block':'none';
- byId('cartItems').innerHTML=cartRows().map(r=>'<div class="card" style="padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span><strong>'+esc(state.products.find(p=>p.id===r.id)?.name||r.label)+'</strong><br>'+esc(r.label)+'<br><span class="small">'+(r.price?'₹'+r.price+' × '+r.qty+' = ₹'+r.price*r.qty:'Price: [FILL: COMBO_PRICE]')+'</span></span><span class="badge green">× '+r.qty+'</span></div>').join('');
- const rows=cartRows();const hasUnpriced=rows.some(r=>!r.price);byId('cartTotal').textContent=!cart.length?'':hasUnpriced&&!cartSingleTotal()?'Combo ki price abhi confirm nahi hai — single bottle chunein':hasUnpriced?'Single items total: ₹'+cartSingleTotal()+' (combo price confirm nahi hai)':'Total: ₹'+cartSingleTotal()+' • Free Delivery • Delivery 7 din me';
+ byId('cartItems').innerHTML=cartRows().map(r=>'<div class="card" style="padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span><strong>'+esc(state.products.find(p=>p.id===r.id)?.name||r.label)+'</strong><br>'+esc(r.label)+'<br><span class="small">'+(r.price?'₹'+r.price+' × '+r.qty+' = ₹'+r.price*r.qty:'Abhi uplabdh nahi hai')+'</span></span><span class="badge green">× '+r.qty+'</span></div>').join('');
+ const unavailable=cartRows().some(row=>!row.price);
+ byId('checkoutBtn').disabled=unavailable;
+ byId('cartTotal').textContent=!cart.length?'':unavailable?'Cart mein ek product abhi uplabdh nahi hai.':'Total: ₹'+cartTotal()+' • Free Delivery • Delivery 7 din me';
 }
 function addToCart(label,n=1){
  if(cart.length+n>99){showToast('Ek order me maximum 99 items le sakte hain.');return;}
@@ -75,7 +88,7 @@ async function confirmOrder(){
   if(!selected)throw Error('Payment method chunein.');
   const method=selected==='COD'?'COD':selected.replace(/^Razorpay \((.+)\)$/,'$1').toLowerCase();
   const items=cartRows().map(({id,qty,price,pack})=>({id,qty,price,pack}));
-  if(items.some(i=>!i.price))throw Error('Combo ki price abhi confirm nahi hai. Single bottle chunein.');
+  if(items.some(i=>!i.price))throw Error('Cart mein ek product abhi uplabdh nahi hai.');
   const payload={items,method,delivery:pendingDelivery};
   if(method!=='COD')await loadRazorpay();
   const data=await api('checkout',{...payload,nonce:checkoutKey({...payload,user:state.user.id})});
