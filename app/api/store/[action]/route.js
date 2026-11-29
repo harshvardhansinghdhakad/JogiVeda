@@ -103,6 +103,25 @@ async function run(action,b,req){
     const r=await updateOrderStatus(Number(b.id),b.status);
     check(r.changes,'Order status cannot be changed.',409);break;
   }
+  case 'product-guide': {
+    const id=Number(b.id);
+    check(await productById(id),'Product nahi mila.',404);
+    const limits={overview:1500, preparation:1800, directions:1800, studyTitle:180, studyUrl:600, studyNote:1500, reviewName:80, reviewText:1200, seoTitle:120, seoDescription:320};
+    const guide={};
+    for (const [key, limit] of Object.entries(limits)) {
+      const value=b.guide?.[key];
+      check(typeof value==='string' && value.length<=limit,'Product guide ki length check karein.');
+      guide[key]=value.trim();
+    }
+    if (guide.studyUrl || guide.studyNote || guide.studyTitle) {
+      check(URL.canParse(guide.studyUrl) && new URL(guide.studyUrl).protocol==='https:' && guide.studyTitle && guide.studyNote,'Research ke liye HTTPS link, title aur saar bharein.');
+    }
+    if (guide.reviewName || guide.reviewText) {
+      check(guide.reviewName && guide.reviewText && b.consent===true,'Review ke liye naam, anubhav aur prakashan ki sahmati chahiye.');
+    }
+    await saveSetting('productGuide:'+id, guide);
+    break;
+  }
   case 'discounts': await saveDiscounts(Number(b.id),b.defaultBps,b.overrides);break;
   case 'add-product':await addProduct();break;
   case 'product':{

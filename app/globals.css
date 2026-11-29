@@ -382,3 +382,13 @@ nav.main a[data-nav]{text-align:center}
 #packDiscountForm{margin:20px 0;padding:18px}
 #packDiscountForm>label{display:inline-grid;gap:4px;margin:0 12px 10px 0}
 #packDiscountForm .adm-scroll{margin:12px 0}
+
+.guide-links{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin:1.3rem 0 1.8rem}
+.guide-links a,.product-guide a,.guide-feature a:not(.btn){text-decoration:underline;text-underline-offset:.2em}
+.guide-feature{align-items:center;margin:2rem 0}
+.product-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;margin:2.5rem 0}
+.guide-card{padding:1.4rem;border:1px solid var(--line);border-radius:16px;background:var(--cream-card)}
+.guide-card h2{font-size:1.5rem;margin:0 0 .7rem}
+.guide-form{display:grid;gap:.8rem;margin:1rem 0}
+.guide-form textarea{display:block;width:100%}
+[id="ingredients"],.guide-card,#buyBox{scroll-margin-top:6rem}

@@ -3,7 +3,7 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Jogi Veda",
-    "description": "Jogi Veda Natural Hair Oil — 18 Ayurvedic jadi-bootiyon wala hair oil, 100 ml. Baal jhadna kam karne me sahayak.",
+    "description": "इंदौर, भारत का आयुर्वेदिक उत्पाद ब्रांड।",
     "founder": {
       "@type": "Person",
       "name": "Jitendra Jogi"
@@ -26,13 +26,18 @@
       "email": "help@jogiveda.in",
       "contactType": "customer support",
       "hoursAvailable": "Mo-Su 09:00-19:00"
-    }
+    },
+    "sameAs": [
+      "https://www.instagram.com/jogivedaa",
+      "https://youtube.com/@jogiveda",
+      "https://www.facebook.com/profile.php?id=61596762601931"
+    ]
   },
   "product": {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": "Jogi Veda Natural Hair Oil — 100 ml",
-    "description": "18 prakritik jadi-bootiyon ke saath Ayurvedic hair oil. Jadon ko mazboot banane me sahayak, jhadna kam karne me madad kare.",
+    "description": "100 ml आयुर्वेदिक हेयर ऑयल। ब्रांड के अनुसार 18 जड़ी-बूटियों का मिश्रण, जिसकी खुशबू मिली-जुली जड़ी-बूटियों की है।",
     "brand": {
       "@type": "Brand",
       "name": "Jogi Veda"
@@ -47,6 +52,6 @@
   },
   "image": "/media/988ac77651637a75.webp",
   "font": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600&display=swap",
-  "title": "Jogi Veda Hair Oil — 18 Jadi-Bootiyon Wala Ayurvedic Hair Oil | 100 ml",
-  "description": "Jogi Veda Natural Hair Oil — 18 jadi-bootiyan, 100 ml. {{price1}}, Free Delivery, 7 din me delivery. Baal jhadna kam karne me sahayak, jadon ko mazboot banaye. COD available. Order Now."
+  "title": "Jogi Veda | इंदौर के आयुर्वेदिक उत्पाद और हर्बल हेयर ऑयल",
+  "description": "इंदौर के Jogi Veda की आधिकारिक दुकान। हमारे 100 ml आयुर्वेदिक हेयर ऑयल की सामग्री, लगाने की विधि और पैक की कीमत देखें।"
 }

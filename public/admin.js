@@ -17,12 +17,22 @@ function previewDiscounts(){
   input.closest('tr').querySelector('[data-discount-preview]').textContent=rate.validity.valid?'₹'+price:'—';
  }
 }
+function showGuideProduct(){
+ const form=byId('guideForm');
+ const guide=state.products.find(p=>p.id===Number(byId('guideProduct').value))?.guide || {};
+ for(const field of form.querySelectorAll('textarea[name]'))field.value=guide[field.name] || '';
+ form.elements.consent.checked=Boolean(guide.reviewText);
+}
 function refreshAdmin(){
  renderAdmin();
  const selector=byId('discountProduct'),selected=selector.value;
  selector.innerHTML=state.products.map(p=>'<option value="'+p.id+'">'+esc(p.name||'Product #'+p.id)+'</option>').join('');
  if(state.products.some(p=>String(p.id)===selected))selector.value=selected;
  showDiscountProduct();
+ const guideSelector=byId('guideProduct'),previous=guideSelector.value;
+ guideSelector.innerHTML=selector.innerHTML;
+ if(state.products.some(p=>String(p.id)===previous))guideSelector.value=previous;
+ showGuideProduct();
  const table=byId('admProductsTable');
  const rows=Array.from(table.rows);if(rows.length)rows[0].insertAdjacentHTML('beforeend','<th>Image URL / Ingredients</th>');
  rows.slice(1).forEach((row,i)=>{const p=state.products[i];row.insertAdjacentHTML('beforeend','<td><input type="text" aria-label="Image URL" placeholder="https://…" data-prod="'+i+'" data-field="img" value="'+esc(p.img||'')+'"><textarea aria-label="Ingredients" data-prod="'+i+'" data-field="ingredients">'+esc(p.ingredients||'')+'</textarea></td>');});
@@ -57,6 +67,15 @@ async function adminUpdate(action,body,keepProducts=false){
 }
 function startAdmin(){
  refreshAdmin();
+ byId('guideProduct').addEventListener('change',showGuideProduct);
+ const guideForm=byId('guideForm');
+ guideForm.addEventListener('input',event=>{
+   if(['reviewName','reviewText'].includes(event.target.name))guideForm.elements.consent.checked=false;
+ });
+ bind('guideForm','submit',async()=>{
+   const guide=Object.fromEntries(Array.from(guideForm.querySelectorAll('textarea[name]'),el=>[el.name,el.value]));
+   await adminUpdate('product-guide',{id:Number(byId('guideProduct').value),guide,consent:guideForm.elements.consent.checked});
+ });
  byId('discountProduct').addEventListener('change',showDiscountProduct);
  byId('packDiscountForm').addEventListener('input',previewDiscounts);
  bind('packDiscountForm','submit',async()=>{
