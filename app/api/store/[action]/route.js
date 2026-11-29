@@ -1,7 +1,7 @@
 import {validOtp} from '../../../../lib/totp';
 import { randomBytes, createHmac } from 'node:crypto';
 import {
- origin, check, hash, same, password, settings, saveSetting, catalog, paymentKeys,
+ origin, check, hash, same, password, settings, saveSetting, productReviews, publishProductReview, unpublishProductReview, catalog, paymentKeys,
  statuses, rate, userInfo, listOrders, delivery, saveAddress, reserve, markPaid,
  findEmailUser, createEmailUser, addReset, resetPassword, removeAddress, orderByGateway,
  saveDiscounts, saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
@@ -102,6 +102,22 @@ async function run(action,b,req){
     check(statuses.includes(b.status),'Status check karein.');
     const r=await updateOrderStatus(Number(b.id),b.status);
     check(r.changes,'Order status cannot be changed.',409);break;
+  }
+  case 'list-reviews':
+  case 'publish-review':
+  case 'unpublish-review': {
+    const id=Number(b.id);
+    check(Number.isSafeInteger(id) && await productById(id),'उत्पाद नहीं मिला।',404);
+    if(action !== 'list-reviews'){
+      check(typeof b.token==='string' && /^[0-9a-f-]{36}$/.test(b.token),'अनुभव का आईडी जाँचें।');
+      if(action==='publish-review'){
+        check(cleanText(b.name,80) && cleanText(b.text,1200) && b.consent===true,'नाम, अनुभव और प्रकाशन की सहमति ज़रूरी हैं।');
+        await publishProductReview(id,b.token,b.name.trim(),b.text.trim());
+      } else {
+        await unpublishProductReview(id,b.token);
+      }
+    }
+    return {reviews:await productReviews(id)};
   }
   case 'product-guide': {
     const id=Number(b.id);

@@ -1,6 +1,6 @@
 import {formatPrices} from '../../lib/pricing';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers } from '../../lib/store';
+import { catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers,productReviews } from '../../lib/store';
 import {identity} from '../../lib/http';
 import {pageFor,routes,fragment,licenceDetails,renderShop,itemBody,oilBody,applyContent} from '../../lib/pages';
 import {productPath} from '../../lib/search-catalog';
@@ -41,10 +41,11 @@ export default async function Store({params}){
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
  const state={view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
  if(admin) state.imageUploads = Boolean(productImages());
+ if(p.id==='item') p.product.reviews=await productReviews(p.product.id);
  let body=p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id);
  if(p.id==='admin'&&!admin&&process.env.ADMIN_TOTP_SECRET)body=body.replace('<button class="btn btn-green btn-block"','<div class="auth-field"><label for="admOtp">Authenticator code</label><input id="admOtp" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div><button class="btn btn-green btn-block"');
  if(p.id==='shop')body=renderShop(body,all);
- if(p.id==='product')body=oilBody(body,primary);
+ if(p.id==='product')body=oilBody(body,{...primary,reviews:await productReviews(primary.id)});
  let header=fragment('header').replace('data-nav="'+p.id+'">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>','class="active" data-nav="'+p.id+'" aria-current="page">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>');
  const schema=[];
  const base=origin(), url=base+p.url;
@@ -66,7 +67,7 @@ export default async function Store({params}){
  if(p.id.endsWith('-guide'))schema.push(entity('BlogPosting',{headline:p.title,description:p.description,mainEntityOfPage:url,inLanguage:'hi-IN',publisher:{'@type':'Organization',name:'Jogi Veda','@id':organization}}));
  if(['shop','hair-oil','product','item','item-herbs'].includes(p.id)){
    const crumbs=[['होम','/'],['दुकान',routes.shop]];
-   if(['product','hair-oil'].includes(p.id))crumbs.push(['हेयर ऑयल',routes['hair-oil']]);
+   if(p.id==='hair-oil')crumbs.push(['हेयर ऑयल',routes['hair-oil']]);
    if(p.product || p.id==='product'){
      const current=p.product||primary;
      crumbs.push([current.name,productPath(current)]);

@@ -1,8 +1,6 @@
 <div class="view active" id="view-product">
   <section style="padding-top:28px">
     <div class="wrap">
-      <nav aria-label="पेज का स्थान"><a href="/">होम</a> / <a href="/collections/all">दुकान</a> / <a href="/collections/ayurvedic-hair-oil">हेयर ऑयल</a> / 100 ml</nav>
-      <nav class="guide-links" aria-label="उत्पाद की जानकारी"><a href="#buyBox">पैक और कीमत</a><a href="#ingredients">जड़ी-बूटियाँ</a><a href="#directions">उपयोग विधि</a><a href="#research">शोध</a><a href="#experiences">ग्राहक अनुभव</a></nav>
       <div class="grid2">
         <div>
           <div class="gallery-main"><img class="bottle-img" id="galleryMain" src="/media/26156a3994542ff6.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — white bottle with dark green and gold label" width="902" height="1340" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" /></div>
@@ -17,7 +15,6 @@
         <div id="buyBox">
           <h1 style="font-size:34px">Jogi Veda Natural Hair Oil — 100 ml</h1>
           <p class="hi" style="font-size:19px;color:var(--green-primary)">18 जड़ी-बूटियों के साथ — एक बार लगाओ, बालों के लिए संपूर्ण समाधान</p>
-          <p><a href="#experiences">ग्राहक अनुभव पढ़ें या अपना अनुभव साझा करें</a></p>
           <p class="price-teaser" style="font-size:24px"><span id="prodPrice1">{{price1}}</span> &nbsp;<span class="badge">Free Delivery</span></p>
           <p class="small">Inclusive of all taxes &nbsp;•&nbsp; Delivery 7 din me</p>
 
@@ -39,7 +36,6 @@
           <p class="small" id="pinResult" style="display:none"></p>
           <button class="btn btn-ghost btn-block" data-wa>WhatsApp par Order Now</button>
 
-          <div class="note-box" style="margin-top:18px"><strong>Jogi Veda Hair Oil ki price kya hai?</strong> — 100 ml ki price {{price1}} hai, Free Delivery, delivery 7 din me. COD aur UPI dono available hain.<br /><br /><strong>Jogi Veda Hair Oil kaise use karein?</strong> — Zaroorat ho to baal dhokar sukha lein. Hatheli par 8–10 boondein lein aur ungliyon ke poron se jadon mein halke haathon se achchhi tarah maalish karein.</div>
         </div>
       </div>
 
@@ -51,21 +47,7 @@
         <div class="img-frame"><img class="bottle-img" src="/media/8a5efd62315bfc5a.webp" alt="Jogi Veda Hair Oil ke mukhya fayde — jadon ko mazboot, jhadna kam, ghana lamba baal" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" /></div>
       </div>
 
-      <div style="margin-top:56px" class="grid2">
-        <div class="img-frame"><img class="bottle-img" src="/media/hair-oil-18-herbs-hi.webp" alt="जोगी वेदा हेयर ऑयल की सभी 18 जड़ी-बूटियों के नाम और चित्र" loading="lazy" width="1024" height="2004" style="width:100%;height:auto;object-fit:contain" /></div>
-        <div>
-          <h2 class="hi" id="ingredients">तेल की जड़ी-बूटियाँ</h2>
-          <div class="chips">
-            {{herbChipsLight}}
-          </div>
-          
-          <details class="faq"><summary>सभी 18 जड़ी-बूटियों का परिचय पढ़ें</summary><div class="faq-body">{{herbProfiles}}</div></details>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="/pages/ingredients" class="btn btn-primary" data-nav="ingredients">Jadi-Bootiyon ki Details — Poori Ingredients List →</a><a href="/collections/all" class="btn btn-ghost" data-nav="shop">← Shop par Wapas</a></div>
-        </div>
-      </div>
-
       <div style="margin-top:56px">
-        {{productGuide}}
         <h2>बोतल की जानकारी एक नज़र में</h2>
         <div style="overflow-x:auto;margin-top:14px">
         <table class="compare">
@@ -76,7 +58,6 @@
           <tr><td>Herbs</td><td>18 जड़ी-बूटियाँ</td></tr>
           <tr><td>Free from</td><td>Chemical, Silicone, Paraben, Sulphate, Mineral Oil</td></tr>
           <tr><td>Founder</td><td>Jitendra Jogi</td></tr>
-          <tr><td>Use</td><td>हथेली पर 8–10 बूंद लेकर जड़ों में हल्की मालिश करें।</td></tr>
           <tr><td>Buy</td><td>Online only, COD + UPI, jogiveda.in</td></tr>
         </table>
         </div>
@@ -85,15 +66,15 @@
       <div style="margin-top:48px;max-width:860px">
         <h2>Product FAQ</h2>
         <div style="margin-top:16px">
-          <details class="faq"><summary>Jogi Veda Hair Oil kya hai?</summary><div class="faq-body">Ye ek Ayurvedic Natural Hair Oil hai, 100 ml. Isme 18 prakritik jadi-bootiyan hain.</div></details>
-          <details class="faq"><summary>Price kya hai?</summary><div class="faq-body">1 bottle (100 ml) {{price1}}, 2 bottles {{price2}} aur 3 bottles {{price3}}. Har pack par free delivery hai.</div></details>
           <details class="faq"><summary>COD available hai?</summary><div class="faq-body">Haan, Cash on Delivery available hai. UPI, Card aur NetBanking bhi accepted hain.</div></details>
-          <details class="faq"><summary>Kaise use karein?</summary><div class="faq-body">Zaroorat ho to baal dhokar sukha lein. Hatheli par 8–10 boondein lein aur ungliyon ke poron se jadon mein halke haathon se achchhi tarah maalish karein.</div></details>
           <details class="faq"><summary>Kya isme chemical hai?</summary><div class="faq-body">Nahi. Pack par likha hai — Chemical Free, Silicone Free, Paraben Free, Sulphate Free, No Mineral Oil.</div></details>
           <details class="faq"><summary>Side effect hai kya?</summary><div class="faq-body">Pehli baar thoda tel twacha ke chhote hisse par laga kar dekhein. Khujli, jalan ya laalpan ho to tel dhokar istemal band karein.</div></details>
         </div>
         <div class="disclaimer" style="margin-top:20px">This product is not intended to diagnose, treat, cure, or prevent any disease. Patch test karke use karein. Pregnant / medical condition ho to doctor se salah lein.</div>
       </div>
+      {{guideStart}}
+      <section id="ingredients" class="guide-card"><h2>इस तेल की 18 जड़ी-बूटियाँ</h2><div class="oil-ingredients"><a href="/media/hair-oil-18-herbs-hi.webp" aria-label="जड़ी-बूटियों का चित्र पूरे आकार में खोलें"><img src="/media/hair-oil-18-herbs-hi.webp" alt="तेल की 18 जड़ी-बूटियाँ, हिंदी और अंग्रेज़ी नामों सहित" width="1024" height="2004" loading="lazy"></a>{{herbProfiles}}</div></section>
+      {{guideEnd}}
     </div>
   </section>
 </div>

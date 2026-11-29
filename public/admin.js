@@ -21,7 +21,18 @@ function showGuideProduct(){
  const form=byId('guideForm');
  const guide=state.products.find(p=>p.id===Number(byId('guideProduct').value))?.guide || {};
  for(const field of form.querySelectorAll('textarea[name]'))field.value=guide[field.name] || '';
+ byId('legacyReview').hidden=!guide.reviewText;
  form.elements.consent.checked=Boolean(guide.reviewText);
+}
+function showReviews(id,reviews){
+ if(byId('reviewProduct').value!==id)return;
+ byId('publishedReviews').innerHTML=reviews.map(r=>'<blockquote><p>'+esc(r.text)+'</p><cite>'+esc(r.name)+'</cite> <button type="button" class="btn btn-ghost btn-sm" data-remove-review="'+esc(r.id)+'">प्रकाशन हटाएँ</button></blockquote>').join('');
+}
+async function loadReviews(){
+ const id=byId('reviewProduct').value;
+ byId('publishedReviews').textContent='';
+ try {showReviews(id,(await api('list-reviews',{id})).reviews);}
+ catch(err){showToast(err.message);}
 }
 function refreshAdmin(){
  renderAdmin();
@@ -30,6 +41,10 @@ function refreshAdmin(){
  if(state.products.some(p=>String(p.id)===selected))selector.value=selected;
  showDiscountProduct();
  const guideSelector=byId('guideProduct'),previous=guideSelector.value;
+ const reviewSelector=byId('reviewProduct'),reviewSelection=reviewSelector.value;
+ reviewSelector.innerHTML=selector.innerHTML;
+ if(state.products.some(p=>String(p.id)===reviewSelection))reviewSelector.value=reviewSelection;
+ loadReviews();
  guideSelector.innerHTML=selector.innerHTML;
  if(state.products.some(p=>String(p.id)===previous))guideSelector.value=previous;
  showGuideProduct();
@@ -68,6 +83,38 @@ async function adminUpdate(action,body,keepProducts=false){
 function startAdmin(){
  refreshAdmin();
  byId('guideProduct').addEventListener('change',showGuideProduct);
+ const reviewForm=byId('reviewsForm'),reviewSelector=byId('reviewProduct');
+ let reviewToken=crypto.randomUUID();
+ reviewSelector.addEventListener('change',()=>{
+   reviewForm.elements.namedItem('name').value='';
+   reviewForm.elements.text.value='';
+   reviewForm.elements.consent.checked=false;
+   loadReviews();
+ });
+ reviewForm.addEventListener('input',event=>{
+   reviewToken=crypto.randomUUID();
+   if(event.target.name!=='consent')reviewForm.elements.consent.checked=false;
+ });
+ bind('reviewsForm','submit',async()=>{
+   const id=reviewSelector.value;
+   const token=reviewToken;
+   const result=await api('publish-review',{id,token,name:reviewForm.elements.namedItem('name').value,text:reviewForm.elements.text.value,consent:reviewForm.elements.consent.checked});
+   if(id===reviewSelector.value && token===reviewToken){
+     reviewForm.elements.namedItem('name').value='';
+     reviewForm.elements.text.value='';
+     reviewForm.elements.consent.checked=false;
+     reviewToken=crypto.randomUUID();
+   }
+   showReviews(id,result.reviews);
+   showToast('ग्राहक अनुभव प्रकाशित हो गया।');
+ });
+ byId('publishedReviews').addEventListener('click',async event=>{
+   const button=event.target.closest('[data-remove-review]');
+   if(!button || !confirm('यह अनुभव उत्पाद पेज से हटाएँ?'))return;
+   const id=reviewSelector.value;
+   try { showReviews(id,(await api('unpublish-review',{id,token:button.dataset.removeReview})).reviews); }
+   catch(err){showToast(err.message);}
+ });
  const guideForm=byId('guideForm');
  guideForm.addEventListener('input',event=>{
    if(['reviewName','reviewText'].includes(event.target.name))guideForm.elements.consent.checked=false;
