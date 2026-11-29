@@ -5,7 +5,7 @@ import {identity} from '../../lib/http';
 import {pageFor,routes,fragment,licenceDetails,renderShop,itemBody,oilBody,applyContent} from '../../lib/pages';
 import {productPath} from '../../lib/search-catalog';
 import brand from '../../content/brand.json';
-import faq from '../../content/faq.json';
+import {oilFaq as faq} from '../../lib/oil-herbs';
 import Client from '../store-client';
 import { productImages } from '../../lib/product-images';
 export const dynamic='force-dynamic';
