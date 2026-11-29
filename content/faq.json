@@ -5,7 +5,7 @@
   ],
   [
     "Isme kaun si jadi-bootiyan hain?",
-    "Gudhal, Amla, Aloe Vera, Kari Patta, Methi Dana, Baheda, Reetha, Kalonji, Rosemary, Nagar Motha, Neem Patti, Jatamansi, Bhringraj, Brahmi — aur 4 aur jadi-bootiyan + 2 secret jadi-bootiyan. [FILL: REMAINING_HERBS]"
+    "Tasveer mein 14 jadi-bootiyon ke naam hain: Gudhal, Amla, Aloe Vera, Kari Patta, Methi Dana, Baheda, Reetha, Kalonji, Rosemary, Nagarmotha, Neem Patti, Jatamansi, Bhringraj aur Brahmi."
   ],
   [
     "Price kya hai?",
@@ -33,18 +33,18 @@
   ],
   [
     "Kya ye men aur women dono use kar sakte hain?",
-    "Haan, dono use kar sakte hain. [FILL: confirm if any age restriction]"
+    "Haan, mahila aur purush istemal kar sakte hain. Bachchon ke liye istemal se pehle bachche ke doctor se salah lein. Bottle par diye nirdesh padhein."
   ],
   [
     "Side effect hai kya?",
-    "Pack par “koi side effect nahi” likha hai. Phir bhi pehli baar patch test karke use karein. Agar allergy ya medical condition ho to doctor se salah lein."
+    "Pehli baar thoda tel twacha ke chhote hisse par laga kar dekhein. Khujli, jalan ya laalpan ho to tel dhokar istemal band karein."
   ],
   [
     "Return / replacement hai?",
-    "Return sirf tab hoga jab packing kholi na gayi ho, aur delivery ke 3 days ke andar. Damaged, wrong ya duplicate product return nahi kiya jayega."
+    "Bottle kharab ya leak mile to delivery ke 3 din ke andar return ke liye humse sampark karein. Bahari dibba khula ho sakta hai, lekin bottle ki seal salamat honi chahiye."
   ],
   [
     "Order kaise track karein?",
-    "Order ke baad WhatsApp/SMS par tracking link milega. [FILL: TRACKING_PROCESS]"
+    "Order dispatch hone par aapko WhatsApp par tracking link milega."
   ]
 ]
