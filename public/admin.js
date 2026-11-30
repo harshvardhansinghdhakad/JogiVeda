@@ -21,6 +21,7 @@ function showGuideProduct(){
  const form=byId('guideForm');
  const guide=state.products.find(p=>p.id===Number(byId('guideProduct').value))?.guide || {};
  for(const field of form.querySelectorAll('textarea[name]'))field.value=guide[field.name] || '';
+ form.elements.category.value=guide.category || (Number(byId('guideProduct').value)===1?'ayurvedic-hair-care':'');
  byId('legacyReview').hidden=!guide.reviewText;
  form.elements.consent.checked=Boolean(guide.reviewText);
 }
@@ -121,6 +122,7 @@ function startAdmin(){
  });
  bind('guideForm','submit',async()=>{
    const guide=Object.fromEntries(Array.from(guideForm.querySelectorAll('textarea[name]'),el=>[el.name,el.value]));
+   guide.category=guideForm.elements.category.value;
    await adminUpdate('product-guide',{id:Number(byId('guideProduct').value),guide,consent:guideForm.elements.consent.checked});
  });
  byId('discountProduct').addEventListener('change',showDiscountProduct);

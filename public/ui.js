@@ -86,6 +86,11 @@ document.addEventListener('change', function(e){
   const offer=product.offers.find(o=>o.pack===Number(e.target.value));
   const price=window.jogiPriceLabel(offer,true);
   picker.querySelector('output').innerHTML=price;
+  if(currentView==='product'||currentView==='item'){
+    const url=new URL(window.location.href);
+    if(offer.pack===1)url.searchParams.delete('pack'); else url.searchParams.set('pack',String(offer.pack));
+    window.history.replaceState(window.history.state,'',url);
+  }
   if(picker.closest('#buyBox')){
     byId('prodPrice1').innerHTML=price;
     byId('stickyPackPrice').innerHTML=price;
@@ -313,7 +318,10 @@ function renderAccount(){
     if (ords.length){
       if (empty) empty.style.display = "none";
       var html = "";
-      ords.forEach(function(o){ html += '<div class="card" style="padding:14px 16px;margin-bottom:10px"><strong>Order ' + esc(o.id) + '</strong> • ' + fmtDate(o.date) + ' <span class="status-pill">' + esc(o.status) + '</span><br /><span class="small">' + esc(o.product) + '<br />Amount: ' + (o.amount ? ("₹" + o.amount) : "—") + ' • Payment: ' + esc(o.payment) + ' • Free Delivery • 7 din me delivery</span></div>'; });
+      ords.forEach(function(o){
+        const delivered=['Delivered','COD Collected'].includes(o.status);
+        const review=delivered ? '<br><a href="https://wa.me/919893658240?text='+encodeURIComponent('नमस्ते, मैं अपने जोगी वेदा ऑर्डर '+o.id+' का अनुभव साझा करना चाहता हूँ।')+'" target="_blank" rel="noopener">WhatsApp पर अपना अनुभव साझा करें</a>' : '';
+        html += '<div class="card" style="padding:14px 16px;margin-bottom:10px"><strong>Order ' + esc(o.id) + '</strong> • ' + fmtDate(o.date) + ' <span class="status-pill">' + esc(o.status) + '</span><br /><span class="small">' + esc(o.product) + '<br />Amount: ' + (o.amount ? ("₹" + o.amount) : "—") + ' • Payment: ' + esc(o.payment) + ' • Free Delivery • 7 din me delivery</span>'+review+'</div>'; });
       list.innerHTML = html;
     } else { list.innerHTML = ""; if (empty) empty.style.display = "block"; }
   }

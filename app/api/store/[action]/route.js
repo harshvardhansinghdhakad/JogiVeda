@@ -1,3 +1,4 @@
+import {categories} from '../../../../lib/search-catalog';
 import {validOtp} from '../../../../lib/totp';
 import { randomBytes, createHmac } from 'node:crypto';
 import {
@@ -121,9 +122,12 @@ async function run(action,b,req){
   }
   case 'product-guide': {
     const id=Number(b.id);
-    check(await productById(id),'Product nahi mila.',404);
+    const existing=(await catalog()).find(p=>p.id===id);
+    check(existing,'Product nahi mila.',404);
     const limits={overview:1500, preparation:1800, directions:1800, studyTitle:180, studyUrl:600, studyNote:1500, reviewName:80, reviewText:1200, seoTitle:120, seoDescription:320};
-    const guide={};
+    const category=b.guide?.category ?? existing.guide.category ?? '';
+    check(category==='' || (typeof category==='string' && Object.hasOwn(categories,category)),'दुकान की मान्य श्रेणी चुनें।');
+    const guide={category};
     for (const [key, limit] of Object.entries(limits)) {
       const value=b.guide?.[key];
       check(typeof value==='string' && value.length<=limit,'Product guide ki length check karein.');

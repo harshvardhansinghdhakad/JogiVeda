@@ -11,6 +11,9 @@ export default async function sitemap() {
   images.set(routes.ingredients, new URL('/media/hair-oil-18-herbs-hi.webp', base).href);
   return searchPaths(products).map(path => ({
     url: base + path,
+    ...([routes['hair-oil'],routes['hair-oil-en']].includes(path) ? {
+      alternates:{languages:{'hi-IN':base+routes['hair-oil'],'en-IN':base+routes['hair-oil-en']}}
+    } : {}),
     ...(images.has(path) ? { images: [images.get(path)] } : {})
   }));
 }
