@@ -3,7 +3,7 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Jogi Veda",
-    "description": "इंदौर, भारत का आयुर्वेदिक उत्पाद ब्रांड।",
+    "description": "सिरोंज, ज़िला विदिशा, मध्य प्रदेश, भारत का आयुर्वेदिक उत्पाद ब्रांड।",
     "founder": {
       "@type": "Person",
       "name": "Jitendra Jogi"
@@ -13,10 +13,9 @@
     "telephone": "+91-9893658240",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "132/5, Scheme 54, Vijay Nagar",
-      "addressLocality": "Indore",
-      "postalCode": "452010",
-      "addressRegion": "MP",
+      "name": "सिरोंज, ज़िला विदिशा, मध्य प्रदेश, भारत",
+      "addressLocality": "सिरोंज",
+      "addressRegion": "मध्य प्रदेश",
       "addressCountry": "IN"
     },
     "openingHours": "Mo-Su 09:00-19:00",
@@ -52,6 +51,7 @@
   },
   "image": "/media/988ac77651637a75.webp",
   "font": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600&display=swap",
-  "title": "Jogi Veda | इंदौर के आयुर्वेदिक उत्पाद और हर्बल हेयर ऑयल",
-  "description": "इंदौर के Jogi Veda की आधिकारिक दुकान। हमारे 100 ml आयुर्वेदिक हेयर ऑयल की सामग्री, लगाने की विधि और पैक की कीमत देखें।"
+  "title": "Jogi Veda | आयुर्वेदिक उत्पाद और हर्बल हेयर ऑयल",
+  "description": "सिरोंज, ज़िला विदिशा, मध्य प्रदेश के जोगी वेदा की आधिकारिक दुकान। 100 ml हेयर ऑयल की 18 जड़ी-बूटियाँ, उपयोग विधि और पैक की कीमत देखें।",
+  "location": "सिरोंज, ज़िला विदिशा, मध्य प्रदेश, भारत"
 }

@@ -24,8 +24,8 @@ export async function generateMetadata({params}){
  const detail=['item','product'].includes(p.id);
  const privatePage=['account','admin'].includes(p.id)||p.id.startsWith('landing-')||(['product','hair-oil'].includes(p.id)&&primary.status!=='Live');
  const rawTitle=(detail && product.guide.seoTitle)||p.title;
- const title=rawTitle.includes('Jogi Veda')?rawTitle:rawTitle+' | Jogi Veda';
- const description=formatPrices((detail && product.guide.seoDescription)||p.description,primary);
+ const title=p.product && !/Jogi Veda|जोगी वेदा/i.test(rawTitle)?rawTitle+' | Jogi Veda':rawTitle;
+ const description=formatPrices((detail && product.guide.seoDescription)||p.description,product||primary);
  const image=new URL(product?.img || (['home','shop','hair-oil'].includes(p.id)?primary.img:null) || brand.image,base).href;
  const url=base+p.url;
  return {metadataBase:new URL(base),title,description,alternates:{canonical:url},
