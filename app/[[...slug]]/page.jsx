@@ -2,7 +2,7 @@ import {formatPrices} from '../../lib/pricing';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers,productReviews } from '../../lib/store';
 import {identity} from '../../lib/http';
-import {pageFor,routes,fragment,licenceDetails,renderShop,categoryBody,itemBody,oilBody,applyContent} from '../../lib/pages';
+import {pageFor,routes,fragment,licenceDetails,renderShop,glossaryProducts,categoryBody,itemBody,oilBody,applyContent} from '../../lib/pages';
 import {productPath} from '../../lib/search-catalog';
 import brand from '../../content/brand.json';
 import oilSteps from '../../content/oil-steps.json';
@@ -48,6 +48,7 @@ export default async function Store({params,searchParams}){
  if(p.id==='item') p.product.reviews=await productReviews(p.product.id);
  let body=p.id==='category'?categoryBody(p):p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id);
  if(p.id==='admin'&&!admin&&process.env.ADMIN_TOTP_SECRET)body=body.replace('<button class="btn btn-green btn-block"','<div class="auth-field"><label for="admOtp">Authenticator code</label><input id="admOtp" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div><button class="btn btn-green btn-block"');
+ if(p.id==='ingredients')body=glossaryProducts(body,all);
  if(p.id==='shop')body=renderShop(body,all);
  if(p.id==='product')body=oilBody(body,{...primary,reviews:await productReviews(primary.id)});
  let header=fragment('header').replace('data-nav="'+p.id+'">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>','class="active" data-nav="'+p.id+'" aria-current="page">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>');
