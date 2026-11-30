@@ -2,7 +2,7 @@ import {formatPrices} from '../../lib/pricing';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers,productReviews } from '../../lib/store';
 import {identity} from '../../lib/http';
-import {pageFor,routes,fragment,licenceDetails,renderShop,glossaryProducts,categoryBody,itemBody,oilBody,applyContent} from '../../lib/pages';
+import {pageFor,routes,fragment,licenceFooter,renderShop,glossaryProducts,categoryBody,itemBody,oilBody,applyContent} from '../../lib/pages';
 import {productPath} from '../../lib/search-catalog';
 import brand from '../../content/brand.json';
 import oilSteps from '../../content/oil-steps.json';
@@ -92,6 +92,6 @@ export default async function Store({params,searchParams}){
  if(['product','ingredients'].includes(p.id))schema.push(entity('ItemList',{name:'जोगी वेदा हेयर ऑयल की सामग्री',numberOfItems:herbs.length,itemListElement:herbs.map(({hi,en,description},i)=>({'@type':'ListItem',position:i+1,name:hi+' · '+en,description}))}));
  if(p.id==='howto'||(p.id==='product'&&!primary.guide.directions))schema.push(entity('HowTo',{name:'जोगी वेदा हेयर ऑयल लगाने की विधि',inLanguage:'hi-IN',step:oilSteps.map(({name,text})=>({'@type':'HowToStep',name,text}))}));
  if(['product','faq'].includes(p.id))schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:(p.id==='faq'?faq:productFaq).filter(([,a])=>!a.includes('[FILL')).map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:formatPrices(text,primary)}}))});
- return <><div className={landing?'landing-mode':undefined}>{!landing&&<Raw html={applyContent(header,s,primary)}/>}<main id="app" lang={p.id==='hair-oil-en'?'en-IN':undefined}><Raw html={applyContent(body,s,primary,p.pack)}/></main>{landing?<footer className="wrap small"><p>{licenceDetails}</p></footer>:<Raw html={applyContent(fragment('footer'),s,primary)}/>}<Raw html={applyContent(fragment('dialogs'),s,primary,p.pack)}/></div>{schema.map((v,i)=><script key={i} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJSON(v)}}/>)}<script type="application/json" id="store-state" dangerouslySetInnerHTML={{__html:safeJSON(state)}}/><Client admin={admin}/></>;
+ return <><div className={landing?'landing-mode':undefined}>{!landing&&<Raw html={applyContent(header,s,primary)}/>}<main id="app" lang={p.id==='hair-oil-en'?'en-IN':undefined}><Raw html={applyContent(body,s,primary,p.pack)}/></main>{landing?<footer className="wrap small"><p dangerouslySetInnerHTML={{__html:licenceFooter}}/></footer>:<Raw html={applyContent(fragment('footer'),s,primary)}/>}<Raw html={applyContent(fragment('dialogs'),s,primary,p.pack)}/></div>{schema.map((v,i)=><script key={i} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJSON(v)}}/>)}<script type="application/json" id="store-state" dangerouslySetInnerHTML={{__html:safeJSON(state)}}/><Client admin={admin}/></>;
 }
 
