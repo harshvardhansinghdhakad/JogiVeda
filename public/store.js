@@ -112,7 +112,6 @@ function startStore(){
  const old=Object.hasOwn(state.routes,legacy)?state.routes[legacy]:Object.values(state.routes).find(v=>v==='/'+legacy);
  if(currentView==='home'&&old&&old!=='/')location.replace(old+location.search);
  const q=new URLSearchParams(location.search);if(q.has('message')){sessionStorage.removeItem('jv_pending_intent');sessionStorage.removeItem('jv_google_return');showToast(q.get('message'));}
- bind('adminLoginForm','submit',async()=>{await api('owner',{email:value('admEmail'),pass:byId('admPass').value,otp:value('admOtp')});location.reload();},'adminLoginErr');
  bind('emailSignupForm','submit',()=>authenticate(true),'emailSignupErr');bind('emailLoginForm','submit',()=>authenticate(false),'emailLoginErr');
  bind('googleBtn','click',async()=>{
   if(!state.google)throw Error('Google login abhi band hai.');

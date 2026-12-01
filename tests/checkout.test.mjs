@@ -66,3 +66,27 @@ test('new products inherit product discounts, support overrides, and limit the w
  assert.equal((await catalog()).find(row=>row.id===product).offers[2].price,240);
  await assert.rejects(saveDiscounts(product,10000,overrides));
 });
+test('Owner sessions follow the active email and password, including legacy hashes',async t=>{
+ const keys=['ADMIN_EMAIL','ADMIN_PASSWORD','ADMIN_PASSWORD_HASH','ADMIN_TOTP_SECRET'];
+ const previous=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ t.after(()=>{for(const k of keys){if(previous[k]===undefined)delete process.env[k];else process.env[k]=previous[k];}});
+ process.env.ADMIN_EMAIL='owner@example.test';
+ delete process.env.ADMIN_PASSWORD;
+ delete process.env.ADMIN_TOTP_SECRET;
+ process.env.ADMIN_PASSWORD_HASH='fixture-old-verifier';
+ const old=await newSession(1,'admin');
+ assert.equal(await session(old,'admin'),1);
+ process.env.ADMIN_PASSWORD='fixture-new-password';
+ assert.equal(await session(old,'admin'),undefined);
+ const active=await newSession(1,'admin');
+ process.env.ADMIN_PASSWORD_HASH='fixture-unused-verifier';
+ assert.equal(await session(active,'admin'),1);
+ process.env.ADMIN_EMAIL='new@example.test';
+ assert.equal(await session(active,'admin'),undefined);
+ const changed=await newSession(1,'admin');
+ process.env.ADMIN_PASSWORD='fixture-rotated-password';
+ assert.equal(await session(changed,'admin'),undefined);
+ const withNewPassword=await newSession(1,'admin');
+ process.env.ADMIN_TOTP_SECRET='fixture-new-authenticator';
+ assert.equal(await session(withNewPassword,'admin'),undefined);
+});

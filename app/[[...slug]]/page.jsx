@@ -1,6 +1,6 @@
 import {formatPrices} from '../../lib/pricing';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers,productReviews } from '../../lib/store';
+import { ownerCredentials,catalog,settings,userInfo,listOrders,origin,paymentKeys,adminUsers,productReviews } from '../../lib/store';
 import {identity} from '../../lib/http';
 import {pageFor,routes,fragment,licenceFooter,renderShop,glossaryProducts,categoryBody,itemBody,oilBody,applyContent} from '../../lib/pages';
 import {productPath} from '../../lib/search-catalog';
@@ -40,14 +40,20 @@ const Raw=({html})=><div style={{display:'contents'}} dangerouslySetInnerHTML={{
 export default async function Store({params,searchParams}){
  const p=await resolve(params),landing=p.id.startsWith('landing-'),admin=p.id==='admin'&&!!(await identity('admin'));
  const uid=await identity('user'),s=await settings(),all=await catalog(),primary=all[0];
- const requestedPack=(await searchParams).pack;
+ const query=await searchParams;
+ const requestedPack=query.pack;
  p.pack=['product','item'].includes(p.id) && typeof requestedPack==='string' && /^(?:[1-9]|10)$/.test(requestedPack) ? Number(requestedPack) : 1;
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
  const state={view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
  if(admin) state.imageUploads = Boolean(productImages());
  if(p.id==='item') p.product.reviews=await productReviews(p.product.id);
  let body=p.id==='category'?categoryBody(p):p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id);
- if(p.id==='admin'&&!admin&&process.env.ADMIN_TOTP_SECRET)body=body.replace('<button class="btn btn-green btn-block"','<div class="auth-field"><label for="admOtp">Authenticator code</label><input id="admOtp" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div><button class="btn btn-green btn-block"');
+ if(p.id==='admin'&&!admin){
+   const messages={invalid:'ईमेल, पासवर्ड या ऑथेंटिकेटर कोड सही नहीं है।',rate:'कई बार कोशिश हो चुकी है। थोड़ी देर बाद फिर लॉगिन करें।',unavailable:'एडमिन लॉगिन की सेटिंग उपलब्ध नहीं है।'};
+   const message=Object.hasOwn(messages,query.login)?messages[query.login]:'';
+   body=body.replace('{{ownerError}}',message?'<p role="alert">'+message+'</p>':'');
+ }
+ if(p.id==='admin'&&!admin&&ownerCredentials().otpSecret)body=body.replace('<button class="btn btn-green btn-block"','<div class="auth-field"><label for="admOtp">Authenticator code</label><input id="admOtp" name="otp" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div><button class="btn btn-green btn-block"');
  if(p.id==='ingredients')body=glossaryProducts(body,all);
  if(p.id==='shop')body=renderShop(body,all);
  if(p.id==='product')body=oilBody(body,{...primary,reviews:await productReviews(primary.id)});

@@ -2,7 +2,7 @@ import {categories} from '../../../../lib/search-catalog';
 import {validOtp} from '../../../../lib/totp';
 import { randomBytes, createHmac } from 'node:crypto';
 import {
- origin, check, hash, same, password, settings, saveSetting, productReviews, publishProductReview, unpublishProductReview, catalog, paymentKeys,
+ ownerCredentials, origin, check, hash, same, password, settings, saveSetting, productReviews, publishProductReview, unpublishProductReview, catalog, paymentKeys,
  statuses, rate, userInfo, listOrders, delivery, saveAddress, reserve, markPaid,
  findEmailUser, createEmailUser, addReset, resetPassword, removeAddress, orderByGateway,
  saveDiscounts, saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
@@ -39,17 +39,16 @@ async function run(action,b,req){
     return {user: await userInfo(user.id), orders: await listOrders(user.id)};
   }
   case 'owner':{
-    const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const secret = process.env.ADMIN_PASSWORD;
-    const legacyHash = process.env.ADMIN_PASSWORD_HASH;
+    const {email:ownerEmail, secret, passwordHash:legacyHash, otpSecret} = ownerCredentials();
     check(ownerEmail && (secret || legacyHash), 'Owner login abhi configure nahi hai.', 503);
     const denied = 'Owner email ya password galat hai.';
     check(typeof b.pass === 'string' && b.pass.length > 0 && b.pass.length <= 256, denied, 401);
+    check(same(email, ownerEmail), denied, 401);
     const matches = secret
       ? same(b.pass, secret)
       : same(password(b.pass, legacyHash.split('.')[0]), legacyHash);
-    check(same(email, ownerEmail) && matches, denied, 401);
-    if(process.env.ADMIN_TOTP_SECRET)check(validOtp(process.env.ADMIN_TOTP_SECRET,b.otp),'Authenticator code check karein.',401);
+    check(matches, denied, 401);
+    if(otpSecret)check(validOtp(otpSecret,b.otp),'Authenticator code check karein.',401);
     await login(1,'admin',req.url);return {};
   }
   case 'owner-logout':await logout('admin');return {};
@@ -172,15 +171,26 @@ async function run(action,b,req){
  return {products,settings:storeSettings,orders};
 }
 export async function POST(req,{params}){
+ const {action}=await params;
+ const type=req.headers.get('content-type')?.split(';')[0].trim();
+ const ownerForm=action==='owner' && type==='application/x-www-form-urlencoded';
  try{
-  check(req.headers.get('content-type')?.startsWith('application/json'),'JSON required.',415);
+  check(ownerForm || type==='application/json','JSON required.',415);
   const base=origin(req.url);
+  if(ownerForm)check(req.headers.get('origin')===base,'Request origin does not match SITE_URL.',403);
   let source;try{source=new URL(req.headers.get('origin')||base);}catch{check(false,'Request origin does not match SITE_URL.',403);}
   check(source.origin===base,'Request origin does not match SITE_URL.',403);
   const raw=await req.text();check(raw.length<25000,'Request too large.',413);
-  let body;try{body=JSON.parse(raw);}catch{check(false,'Invalid JSON.');}
+  let body;try{body=ownerForm?Object.fromEntries(new URLSearchParams(raw)):JSON.parse(raw);}catch{check(false,'Invalid JSON.');}
   check(body && typeof body==='object' && !Array.isArray(body),'Invalid JSON.');
-  const {action}=await params;return Response.json(await run(action,body,req),{headers:{'Cache-Control':'no-store'}});
- }catch(e){if(!e.status)console.error('Store request failed',e.name,e.code||'');return Response.json({error:e.status?e.message:'Request complete nahi hua. Dobara koshish karein.'},{status:e.status||500});}
+  const result=await run(action,body,req);
+  if(ownerForm)return Response.redirect(new URL('/admin',base),303);
+  return Response.json(result,{headers:{'Cache-Control':'no-store'}});
+ }catch(e){
+  if(ownerForm && [401,429,503].includes(e.status)){
+    const reason={401:'invalid',429:'rate',503:'unavailable'}[e.status];
+    return Response.redirect(new URL('/admin?login='+reason,origin(req.url)),303);
+  }
+  if(!e.status)console.error('Store request failed',e.name,e.code||'');return Response.json({error:e.status?e.message:'Request complete nahi hua. Dobara koshish karein.'},{status:e.status||500});}
 }
 
