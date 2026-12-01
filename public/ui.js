@@ -373,3 +373,55 @@ function renderAddresses(){
   document.getElementById("payConfirmBtn")?.addEventListener("click", confirmOrder);
   document.getElementById("checkoutDoneBtn")?.addEventListener("click", function(){ closeDeliveryCheckout(); navigate("shop"); });
 })();
+document.querySelectorAll('.herb-gallery').forEach(gallery => {
+  const viewport = gallery.querySelector('.herb-viewport');
+  const track = gallery.querySelector('.herb-slides');
+  const slides = [...track.children];
+  const controls = gallery.querySelector('.herb-controls');
+  const status = controls.querySelector('[aria-live]');
+  let index = 0;
+  let start = null;
+  let suppressClickUntil = 0;
+
+  function show(step) {
+    const moveFocus = slides[index].contains(document.activeElement);
+    index = (index + step + slides.length) % slides.length;
+    track.style.transform = 'translateX(-' + (index * 100) + '%)';
+    slides.forEach((slide, i) => { slide.inert = i !== index; });
+    status.textContent = (index + 1) + ' / ' + slides.length;
+    if (moveFocus) slides[index].focus({preventScroll:true});
+  }
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('[data-herb-step]');
+    if (button) show(Number(button.dataset.herbStep));
+  });
+  gallery.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      show(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  viewport.addEventListener('dragstart', event => event.preventDefault());
+  viewport.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) { start = null; return; }
+    start = {id:event.pointerId,x:event.clientX,y:event.clientY};
+    const link = event.target.closest('a');
+    if (link) link.setPointerCapture(event.pointerId);
+  });
+  viewport.addEventListener('pointercancel', () => { start = null; });
+  viewport.addEventListener('pointerup', event => {
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy)) return;
+    suppressClickUntil = performance.now() + 400;
+    show(dx < 0 ? 1 : -1);
+  });
+  viewport.addEventListener('click', event => {
+    if (event.detail && performance.now() < suppressClickUntil) event.preventDefault();
+  }, true);
+  gallery.dataset.ready = '';
+  controls.hidden = false;
+  slides[1].inert = true;
+});
