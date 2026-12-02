@@ -10,10 +10,10 @@ try{const saved=JSON.parse(localStorage.getItem('jv_cart')||'[]');if(Array.isArr
 let busy=false,pendingIntent=null;
 function queueAdd(label,n){pendingIntent={label,n,checkout:false};requireLogin(()=>addToCart(label,n),"order");}
 function navigate(view){window.location.assign(state.routes[view]||'/');}
-function copyUrl(path){const url=location.origin+path;navigator.clipboard?.writeText(url).then(()=>showToast('URL copy ho gaya: '+url)).catch(()=>showToast(url))||showToast(url);}
+function copyUrl(path){const url=location.origin+path;navigator.clipboard?.writeText(url).then(()=>showToast((state.admin?'URL copied: ':'URL copy ho gaya: ')+url)).catch(()=>showToast(url))||showToast(url);}
 async function api(action,body={}){
  const r=await fetch('/api/store/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const data=await r.json();if(!r.ok)throw Error(data.error||'Dobara koshish karein.');return data;
+ const data=await r.json();if(!r.ok)throw Error((state.admin&&r.status===500?'The request could not be completed. Try again.':data.error)||(state.admin?'Please try again.':'Dobara koshish karein.'));return data;
 }
 function bind(id,type,fn,errorId){
  byId(id)?.addEventListener(type, async e=>{

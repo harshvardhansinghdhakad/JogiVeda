@@ -2,18 +2,18 @@
   <section style="padding-top:28px">
     <div class="wrap">
 
-      <!-- ADMIN LOGIN GATE (customer login se alag — owner login) -->
+      <!-- Owner login -->
       <div class="admin-gate" id="adminGate">
         <p class="eyebrow">Jogi Veda — Owner Only</p>
         <h2>Admin Login</h2>
-        <p class="small">अपना एडमिन ईमेल और पासवर्ड दर्ज करें।</p>
+        <p class="small">Enter your owner email and password.</p>
         <form id="adminLoginForm" method="post" action="/api/store/owner" style="margin-top:16px">
           {{ownerError}}
           <div class="auth-field"><label for="admEmail">Owner Email *</label><input id="admEmail" name="email" required type="email" autocomplete="username" placeholder="owner@jogiveda.in" /></div>
           <div class="auth-field"><label for="admPass">Password *</label><input id="admPass" name="pass" required type="password" autocomplete="current-password" placeholder="Password" /></div>
-          <button class="btn btn-green btn-block" type="submit">लॉगिन करें</button>
+          <button class="btn btn-green btn-block" type="submit">Sign in</button>
         </form>
-        <p class="small" style="margin:12px 0 0">Customer ho? Ye page aapke liye nahi hai — <a href="/" class="link-btn" data-nav="home">Website par wapas jao →</a></p>
+        <p class="small" style="margin:12px 0 0">Shopping with us? <a href="/" class="link-btn" data-nav="home">Return to the store →</a></p>
       </div>
 
       </div></section></div>

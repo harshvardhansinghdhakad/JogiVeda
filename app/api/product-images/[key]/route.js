@@ -23,7 +23,7 @@ export async function POST(request, { params }) {
     return new Response(null, { status: 403 });
   }
   const bucket = productImages();
-  if (!bucket) return new Response('Photo storage abhi configure nahi hai.', { status: 503 });
+  if (!bucket) return new Response('Image storage is not configured.', { status: 503 });
   const { key: id } = await params;
   if (id!=='library' && (!/^[1-9]\d*$/.test(id) || !await productById(Number(id)))) return new Response(null, { status: 404 });
   const reader = request.body?.getReader();
@@ -36,13 +36,13 @@ export async function POST(request, { params }) {
     size += value.length;
     if (size > limit) {
       await reader.cancel();
-      return new Response('Photo 5 MB se chhoti honi chahiye.', { status: 413 });
+      return new Response('Choose an image of 5 MB or less.', { status: 413 });
     }
     chunks.push(value);
   }
   const bytes = Buffer.concat(chunks, size);
   const extension = imageExtension(bytes);
-  if (!extension) return new Response('JPG, PNG ya WebP photo chunein.', { status: 415 });
+  if (!extension) return new Response('Choose a JPG, PNG or WebP image.', { status: 415 });
   const key = createHash('sha256').update(bytes).digest('hex') + '.' + extension;
   await bucket.put('products/' + key, bytes, { httpMetadata: { contentType: mime[extension] } });
   const url = '/api/product-images/' + key;

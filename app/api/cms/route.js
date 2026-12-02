@@ -7,9 +7,9 @@ import bundledMedia from '../../../content/media-library.json';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 async function ownerAction(fn){
  try{
-  check(await identity('admin'),'एडमिन लॉगिन करें।',403);
+  check(await identity('admin'),'Sign in as an administrator.',403);
   return reply(await fn());
- }catch(error){return reply({error:error.status?error.message:'अनुरोध पूरा नहीं हुआ।'},error.status||500);}
+ }catch(error){return reply({error:error.status?error.message:'The request could not be completed.'},error.status||500);}
 }
 export async function GET(request){
  return ownerAction(async()=>{
@@ -26,12 +26,12 @@ export async function GET(request){
 }
 export async function POST(request){
  return ownerAction(async()=>{
-  check(request.headers.get('origin')===origin(request.url),'अनुरोध अस्वीकार हुआ।',403);
+  check(request.headers.get('origin')===origin(request.url),'Request rejected.',403);
   const raw=await request.text();
-  check(raw.length<=160000,'सामग्री बहुत लंबी है।',413);
+  check(raw.length<=160000,'Content exceeds the size limit.',413);
   let data;
-  try{data=JSON.parse(raw);}catch{check(false,'सही JSON भेजें।');}
-  check(data && typeof data==='object','सही अनुरोध भेजें।');
+  try{data=JSON.parse(raw);}catch{check(false,'Send valid JSON.');}
+  check(data && typeof data==='object','Invalid request.');
   if(data.operation==='tracking'){await saveTracking(data.id,data.url);return {ok:true};}
   return editorWrite(data);
  });

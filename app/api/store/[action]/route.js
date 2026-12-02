@@ -40,15 +40,15 @@ async function run(action,b,req){
   }
   case 'owner':{
     const {email:ownerEmail, secret, passwordHash:legacyHash, otpSecret} = ownerCredentials();
-    check(ownerEmail && (secret || legacyHash), 'Owner login abhi configure nahi hai.', 503);
-    const denied = 'Owner email ya password galat hai.';
+    check(ownerEmail && (secret || legacyHash), 'Owner sign-in is not configured.', 503);
+    const denied = 'Incorrect owner email or password.';
     check(typeof b.pass === 'string' && b.pass.length > 0 && b.pass.length <= 256, denied, 401);
     check(same(email, ownerEmail), denied, 401);
     const matches = secret
       ? same(b.pass, secret)
       : same(password(b.pass, legacyHash.split('.')[0]), legacyHash);
     check(matches, denied, 401);
-    if(otpSecret)check(validOtp(otpSecret,b.otp),'Authenticator code check karein.',401);
+    if(otpSecret)check(validOtp(otpSecret,b.otp),'Check the authenticator code.',401);
     await login(1,'admin',req.url);return {};
   }
   case 'owner-logout':await logout('admin');return {};
@@ -99,7 +99,7 @@ async function run(action,b,req){
  check(!!(await identity('admin')),'Owner login required.',403);
  switch(action){
   case 'status':{
-    check(statuses.includes(b.status),'Status check karein.');
+    check(statuses.includes(b.status),'Select a valid status.');
     const r=await updateOrderStatus(Number(b.id),b.status);
     check(r.changes,'Order status cannot be changed.',409);break;
   }
@@ -107,11 +107,11 @@ async function run(action,b,req){
   case 'publish-review':
   case 'unpublish-review': {
     const id=Number(b.id);
-    check(Number.isSafeInteger(id) && await productById(id),'उत्पाद नहीं मिला।',404);
+    check(Number.isSafeInteger(id) && await productById(id),'Product not found.',404);
     if(action !== 'list-reviews'){
-      check(typeof b.token==='string' && /^[0-9a-f-]{36}$/.test(b.token),'अनुभव का आईडी जाँचें।');
+      check(typeof b.token==='string' && /^[0-9a-f-]{36}$/.test(b.token),'Invalid testimonial ID.');
       if(action==='publish-review'){
-        check(cleanText(b.name,80) && cleanText(b.text,1200) && b.consent===true,'नाम, अनुभव और प्रकाशन की सहमति ज़रूरी हैं।');
+        check(cleanText(b.name,80) && cleanText(b.text,1200) && b.consent===true,'Enter the customer name and testimonial and confirm consent to publish.');
         await publishProductReview(id,b.token,b.name.trim(),b.text.trim());
       } else {
         await unpublishProductReview(id,b.token);
@@ -122,21 +122,21 @@ async function run(action,b,req){
   case 'product-guide': {
     const id=Number(b.id);
     const existing=(await catalog()).find(p=>p.id===id);
-    check(existing,'Product nahi mila.',404);
+    check(existing,'Product not found.',404);
     const limits={overview:1500, preparation:1800, directions:1800, studyTitle:180, studyUrl:600, studyNote:1500, reviewName:80, reviewText:1200, seoTitle:120, seoDescription:320};
     const category=b.guide?.category ?? existing.guide.category ?? '';
-    check(category==='' || (typeof category==='string' && Object.hasOwn(categories,category)),'दुकान की मान्य श्रेणी चुनें।');
+    check(category==='' || (typeof category==='string' && Object.hasOwn(categories,category)),'Select a valid shop category.');
     const guide={category};
     for (const [key, limit] of Object.entries(limits)) {
       const value=b.guide?.[key];
-      check(typeof value==='string' && value.length<=limit,'Product guide ki length check karein.');
+      check(typeof value==='string' && value.length<=limit,'A product guide field is missing or exceeds the character limit.');
       guide[key]=value.trim();
     }
     if (guide.studyUrl || guide.studyNote || guide.studyTitle) {
-      check(URL.canParse(guide.studyUrl) && new URL(guide.studyUrl).protocol==='https:' && guide.studyTitle && guide.studyNote,'Research ke liye HTTPS link, title aur saar bharein.');
+      check(URL.canParse(guide.studyUrl) && new URL(guide.studyUrl).protocol==='https:' && guide.studyTitle && guide.studyNote,'Enter an HTTPS link, title and summary for the study.');
     }
     if (guide.reviewName || guide.reviewText) {
-      check(guide.reviewName && guide.reviewText && b.consent===true,'Review ke liye naam, anubhav aur prakashan ki sahmati chahiye.');
+      check(guide.reviewName && guide.reviewText && b.consent===true,'Enter the customer name, testimonial and consent to publish.');
     }
     await saveSetting('productGuide:'+id, guide);
     break;
@@ -145,20 +145,20 @@ async function run(action,b,req){
   case 'add-product':await addProduct();break;
   case 'product':{
     const fields=['name','pack','price','stock','status','img','ingredients'];check(fields.includes(b.field),'Unknown product field.');
-    let v=b.value;const p=await productById(Number(b.id));check(p,'Product nahi mila.',404);
-    if(['price','stock'].includes(b.field)){v=Number(v);check(Number.isSafeInteger(v)&&v>=0&&v<=1000000,'Price ya stock check karein.');}
-    else check(typeof v==='string'&&v.length<=3000,'Product details check karein.');
-    if(b.field==='img')check(!v||/^https:\/\/[^\s"]+$|^\/media\/[\w.-]+$|^\/api\/product-images\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(v),'HTTPS image URL daalein.');
-    const next={...p,[b.field]:v};check(['Live','Coming Soon'].includes(next.status),'Status check karein.');
-    if(next.status==='Live')check(next.name&&next.price>0&&(next.id===1||(next.img&&next.ingredients)),'Publish karne se pehle naam, photo, price aur ingredients bharein.');
+    let v=b.value;const p=await productById(Number(b.id));check(p,'Product not found.',404);
+    if(['price','stock'].includes(b.field)){v=Number(v);check(Number.isSafeInteger(v)&&v>=0&&v<=1000000,'Enter a whole number from 0 to 1,000,000 for price or stock.');}
+    else check(typeof v==='string'&&v.length<=3000,'Enter product details within the character limit.');
+    if(b.field==='img')check(!v||/^https:\/\/[^\s"]+$|^\/media\/[\w.-]+$|^\/api\/product-images\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(v),'Enter an HTTPS image URL or a media library path.');
+    const next={...p,[b.field]:v};check(['Live','Coming Soon'].includes(next.status),'Select a valid status.');
+    if(next.status==='Live')check(next.name&&next.price>0&&(next.id===1||(next.img&&next.ingredients)),'Add the product name, image, price and ingredients before publishing.');
     await updateProductField(p.id,b.field,v);break;
   }
   case 'settings':{
-    if(b.key==='content'){check(cleanText(b.value?.headline,260)&&cleanText(b.value?.announce,500),'Headline aur announcement bharein.');await saveSetting('content',{headline:b.value.headline,announce:b.value.announce});}
+    if(b.key==='content'){check(cleanText(b.value?.headline,260)&&cleanText(b.value?.announce,500),'Enter a headline and announcement.');await saveSetting('content',{headline:b.value.headline,announce:b.value.announce});}
     else if(b.key==='razorpay'){
       const v=b.value;
-      check(!process.env.RAZORPAY_ENVIRONMENT || v?.mode===process.env.RAZORPAY_ENVIRONMENT,'Is Worker ke liye Live mode chunein.');
-      check(['test','live'].includes(v?.mode)&&typeof v.keyId==='string'&&(!v.keyId||/^rzp_(test|live)_\w+$/.test(v.keyId)),'Razorpay Key ID check karein.');
+      check(!process.env.RAZORPAY_ENVIRONMENT || v?.mode===process.env.RAZORPAY_ENVIRONMENT,'Select the Razorpay mode configured for this Worker.');
+      check(['test','live'].includes(v?.mode)&&typeof v.keyId==='string'&&(!v.keyId||/^rzp_(test|live)_\w+$/.test(v.keyId)),'Enter a valid Razorpay key ID.');
       const methods={};
       for(const k of ['upi','card','netbanking','wallet','cod'])methods[k]=v.methods?.[k]===true;
       await saveSetting('razorpay',{mode:v.mode,keyId:v.keyId,methods});

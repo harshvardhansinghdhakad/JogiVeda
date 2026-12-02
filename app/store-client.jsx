@@ -14,7 +14,7 @@ export default function Client({admin}){
     }
     if(admin){window.startAdmin();window.startCms();}else window.startStore();
    }
-   start().catch(()=>{const t=document.getElementById('toast');t.textContent='Page reload karke dobara koshish karein.';t.classList.add('show');});
+   start().catch(()=>{const t=document.getElementById('toast');t.textContent=admin?'Reload the page and try again.':'Page reload karke dobara koshish karein.';t.classList.add('show');});
  },[admin]);return null;
 }
 

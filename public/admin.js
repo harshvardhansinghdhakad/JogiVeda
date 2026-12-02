@@ -27,7 +27,7 @@ function showGuideProduct(){
 }
 function showReviews(id,reviews){
  if(byId('reviewProduct').value!==id)return;
- byId('publishedReviews').innerHTML=reviews.map(r=>'<blockquote><p>'+esc(r.text)+'</p><cite>'+esc(r.name)+'</cite> <button type="button" class="btn btn-ghost btn-sm" data-remove-review="'+esc(r.id)+'">प्रकाशन हटाएँ</button></blockquote>').join('');
+ byId('publishedReviews').innerHTML=reviews.map(r=>'<blockquote><p>'+esc(r.text)+'</p><cite>'+esc(r.name)+'</cite> <button type="button" class="btn btn-ghost btn-sm" data-remove-review="'+esc(r.id)+'">Unpublish</button></blockquote>').join('');
 }
 async function loadReviews(){
  const id=byId('reviewProduct').value;
@@ -101,7 +101,7 @@ function setAdminMenu(open){
 async function adminUpdate(action,body,keepProducts=false){
  const result=await api(action,body);Object.assign(state,result);
  if(keepProducts)syncAdminKpis();else refreshAdmin();
- showToast('Save ho gaya.');
+ showToast('Changes saved.');
 }
 function startAdmin(){
  refreshAdmin();
@@ -120,7 +120,7 @@ function startAdmin(){
   const track=e.target.closest('[data-track]');
   if(track){
    const url=track.parentElement.querySelector('input').value.trim();
-   try{await cmsRequest('',{operation:'tracking',id:track.dataset.track,url});getOrders().find(o=>o.id===track.dataset.track).tracking=url;showToast('ट्रैकिंग सहेजी गई।');}
+   try{await cmsRequest('',{operation:'tracking',id:track.dataset.track,url});getOrders().find(o=>o.id===track.dataset.track).tracking=url;showToast('Tracking link saved.');}
    catch(error){showToast(error.message);}
   }
  });
@@ -148,11 +148,11 @@ function startAdmin(){
      reviewToken=crypto.randomUUID();
    }
    showReviews(id,result.reviews);
-   showToast('ग्राहक अनुभव प्रकाशित हो गया।');
+   showToast('Testimonial published.');
  });
  byId('publishedReviews').addEventListener('click',async event=>{
    const button=event.target.closest('[data-remove-review]');
-   if(!button || !confirm('यह अनुभव उत्पाद पेज से हटाएँ?'))return;
+   if(!button || !confirm('Remove this testimonial from the product page?'))return;
    const id=reviewSelector.value;
    try { showReviews(id,(await api('unpublish-review',{id,token:button.dataset.removeReview})).reviews); }
    catch(err){showToast(err.message);}
@@ -180,13 +180,13 @@ function startAdmin(){
   try{
    if(el.matches('[data-upload-index]') && el.files[0]){
     const file = el.files[0], product = state.products[Number(el.dataset.uploadIndex)];
-    if(file.size > 5*1024*1024) throw Error('Photo 5 MB se chhoti honi chahiye.');
+    if(file.size > 5*1024*1024) throw Error('Choose a photo of 5 MB or less.');
     el.disabled = true;
     const response = await fetch('/api/product-images/'+product.id, { method:'POST',body:file });
-    if(!response.ok) throw Error('Photo upload nahi hua. JPG, PNG ya WebP photo dobara chunein.');
+    if(!response.ok) throw Error('Upload failed. Choose a JPG, PNG or WebP photo and try again.');
     product.img = (await response.json()).url;
     refreshAdmin();
-    showToast('Photo save ho gaya.');
+    showToast('Photo saved.');
     return;
    }
    if(el.matches('.adm-status'))await adminUpdate('status',{id:Number(el.dataset.oid.slice(2)),status:el.value});
@@ -194,7 +194,7 @@ function startAdmin(){
     const idx=Number(el.dataset.prod);
     await adminUpdate('product',{id:state.products[idx].id,field:el.dataset.field,value:el.value},true);
     if(el.dataset.field==='price'||el.dataset.field==='name')refreshAdmin();
-    if(el.dataset.field==='img'){const row=el.closest('tr');const img=state.products[idx]?.img;if(row?.cells[0])row.cells[0].innerHTML=img?'<img class="adm-thumb" src="'+esc(img)+'" alt="" />':'<span class="adm-thumb-ph">Photo [FILL]</span>';}
+    if(el.dataset.field==='img'){const row=el.closest('tr');const img=state.products[idx]?.img;if(row?.cells[0])row.cells[0].innerHTML=img?'<img class="adm-thumb" src="'+esc(img)+'" alt="" />':'<span class="adm-thumb-ph">No photo</span>';}
    }
    const flags={setGoogleLogin:'googleLogin',setEmailLogin:'emailLogin',setMobileMandatory:'mobileMandatory',setCod:'cod',setFreeDelivery:'freeDelivery'};
    if(flags[el.id])await adminUpdate('settings',{key:flags[el.id],value:el.checked});
@@ -206,6 +206,6 @@ function startAdmin(){
  for(const [id,val] of [['rzModeTest','test'],['rzModeLive','live']])byId(id).addEventListener('click',()=>{mode=val;byId('rzModeTest').classList.toggle('sel',val==='test');byId('rzModeLive').classList.toggle('sel',val==='live');});
  bind('rzSaveBtn','click',()=>adminUpdate('settings',{key:'razorpay',value:{mode,keyId:value('rzKeyId'),methods:Object.fromEntries(['Upi','Card','Netbanking','Wallet','Cod'].map(name=>[name.toLowerCase(),byId('rzm'+name).checked]))}}));
  const webhook=document.querySelector('.webhook-box');if(webhook)webhook.textContent=location.origin+'/webhooks/razorpay';
- for(const [id,path] of Object.entries({Robots:'/robots.txt',Sitemap:'/sitemap.xml',Llms:'/llms.txt',LlmsFull:'/llms-full.txt'}))fetch(path).then(r=>r.text()).then(t=>{byId('admAi'+id).textContent=t;}).catch(()=>{byId('admAi'+id).textContent='File refresh karein.';});
+ for(const [id,path] of Object.entries({Robots:'/robots.txt',Sitemap:'/sitemap.xml',Llms:'/llms.txt',LlmsFull:'/llms-full.txt'}))fetch(path).then(r=>r.text()).then(t=>{byId('admAi'+id).textContent=t;}).catch(()=>{byId('admAi'+id).textContent='Reload to try again.';});
 }
 

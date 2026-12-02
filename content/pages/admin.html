@@ -1,6 +1,6 @@
 <div class="view active" id="view-admin">
   <section class="cms-workspace"><div><div id="adminApp">
- <header class="cms-toolbar"><button type="button" id="cmsMenu" aria-controls="cmsSidebar" aria-expanded="true">☰ मेन्यू</button><strong>Jogi Veda</strong><h1 id="cmsSection">डैशबोर्ड</h1><a href="/" target="_blank" rel="noopener">वेबसाइट देखें ↗</a><button id="adminLogoutBtn" type="button">लॉगआउट</button></header>
+ <header class="cms-toolbar"><button type="button" id="cmsMenu" aria-controls="cmsSidebar" aria-expanded="true">☰ Menu</button><strong>Jogi Veda</strong><h1 id="cmsSection">Dashboard</h1><a href="/" target="_blank" rel="noopener">View website ↗</a><button id="adminLogoutBtn" type="button">Log out</button></header>
  <div class="admin-shell">
         <aside id="cmsSidebar" class="admin-side" aria-label="Admin menu">
           <span class="side-title">Admin Menu</span>
@@ -9,8 +9,8 @@
           <button type="button" data-adm-tab="products">Products</button>
           <button type="button" data-adm-tab="customers">Customers</button>
           <button type="button" data-adm-tab="payments">Payments — Razorpay</button>
-          <button type="button" data-adm-tab="content">पेज और SEO</button>
-          <button type="button" data-adm-tab="media">मीडिया लाइब्रेरी</button>
+          <button type="button" data-adm-tab="content">Pages and SEO</button>
+          <button type="button" data-adm-tab="media">Media library</button>
           <button type="button" data-adm-tab="settings">Settings</button>
 
         </aside>
@@ -18,78 +18,78 @@
         <div class="admin-main">
           <!-- DASHBOARD -->
           <div class="adm-pane active" id="adm-pane-dashboard">
-            <h2 style="margin-top:0">Dashboard — Aaj Ka Haal</h2>
-            <div class="kpi-row"><button type="button" class="kpi" data-filter="today"><span class="n" id="kpiTodayOrders">—</span><span class="l">आज के ऑर्डर</span></button><button type="button" class="kpi" data-filter="pending"><span class="n" id="kpiPending">—</span><span class="l">भेजने के लिए बाकी</span></button><button type="button" class="kpi" data-filter="paid"><span class="n" id="kpiTotalSales">—</span><span class="l">प्राप्त भुगतान</span></button><button type="button" class="kpi" data-filter="cod"><span class="n" id="kpiCod">—</span><span class="l">बकाया COD</span></button><button type="button" class="kpi" data-filter="stock"><span class="n" id="kpiLowStock">—</span><span class="l">कम स्टॉक वाले उत्पाद</span></button></div><h3 style="margin-top:30px">Recent Orders</h3>
+            <h2 style="margin-top:0">Store overview</h2>
+            <div class="kpi-row"><button type="button" class="kpi" data-filter="today"><span class="n" id="kpiTodayOrders">—</span><span class="l">Orders today</span></button><button type="button" class="kpi" data-filter="pending"><span class="n" id="kpiPending">—</span><span class="l">Awaiting shipment</span></button><button type="button" class="kpi" data-filter="paid"><span class="n" id="kpiTotalSales">—</span><span class="l">Payments received</span></button><button type="button" class="kpi" data-filter="cod"><span class="n" id="kpiCod">—</span><span class="l">Outstanding COD</span></button><button type="button" class="kpi" data-filter="stock"><span class="n" id="kpiLowStock">—</span><span class="l">Low-stock products</span></button></div><h3 style="margin-top:30px">Recent Orders</h3>
             <div class="adm-scroll"><table class="adm-table" id="admRecentTable"></table></div>
-            <p class="small">Poora order kholne aur status badalne ke liye <strong>Orders</strong> tab par jao. Checkout se confirm hua har naya order apne aap yahan aur Orders list me aa jata hai.</p>
+            <p class="small">Open the Orders tab to view delivery details and update an order.</p>
           </div>
 
           <!-- ORDERS -->
           <div class="adm-pane" id="adm-pane-orders">
-            <h2 style="margin-top:0">Orders — Poori Listing</h2>
-            <p class="small" style="max-width:720px">Har order: ID, date, customer naam + mobile, product/pack, amount, payment (Razorpay Paid / COD) aur status. <strong>Status dropdown se badlo</strong> — change turant save ho jata hai. <strong>Kisi row par click karo</strong> to poora delivery address + mobile khul jayega.</p>
-            <label>ऑर्डर खोजें <input id="orderQuery" type="search" placeholder="ऑर्डर नंबर, नाम, फ़ोन या ईमेल"></label> <label>फ़िल्टर <select id="orderFilter"><option value="">सभी ऑर्डर</option><option value="today">आज</option><option value="pending">भेजने के लिए बाकी</option><option value="paid">भुगतान प्राप्त</option><option value="cod">बकाया COD</option></select></label><div class="adm-scroll"><table class="adm-table" id="admOrdersTable"></table></div>
+            <h2 style="margin-top:0">Orders</h2>
+            <p class="small" style="max-width:720px">Select an order to view its delivery address and phone number. Status changes are saved automatically.</p>
+            <label>Search orders <input id="orderQuery" type="search" placeholder="Order number, name, phone or email"></label> <label>Filter <select id="orderFilter"><option value="">All orders</option><option value="today">Today</option><option value="pending">Awaiting shipment</option><option value="paid">Paid</option><option value="cod">Outstanding COD</option></select></label><div class="adm-scroll"><table class="adm-table" id="admOrdersTable"></table></div>
             <p class="small">Status flow: New → Confirm → Packed → Shipped → Delivered → COD Collected.</p>
           </div>
 
           <!-- PRODUCTS -->
           <div class="adm-pane" id="adm-pane-products">
-            <h2 style="margin-top:0">Products — Poori Listing</h2>
-            <p class="small" style="max-width:720px">Saare products ek list me — photo, naam, pack, price, stock (bottles) aur status. <strong>Price / Stock yahin badlo</strong> — Hair Oil ki price badalte hi Shop card aur Product page par bhi wahi price dikhegi. Stock sirf single bottle ki ginti me hai (Pack of 2 = 2 bottle kam).</p>
+            <h2 style="margin-top:0">Products</h2>
+            <p class="small" style="max-width:720px">Edit a product’s price or stock here. Prices appear on the shop and product pages. Stock is counted in individual units, so a pack of two uses two units.</p>
             <button class="btn btn-green" type="button" id="admAddProduct">+ Add Product</button>
-            <label><input type="checkbox" id="lowOnly"> केवल कम स्टॉक वाले उत्पाद</label><div class="adm-scroll"><table class="adm-table" id="admProductsTable"></table></div>
-            <form id="guideForm" class="card guide-form"><h3>उत्पाद पेज और खोज विवरण</h3><label>उत्पाद चुनें <select id="guideProduct"></select></label><label>दुकान की श्रेणी<select name="category"><option value="">सामान्य सूची</option>{{categoryChoices}}</select></label><label>उत्पाद का परिचय<textarea name="overview" maxlength="1500" rows="2"></textarea></label><label>बनाने की विधि (पुष्ट विवरण)<textarea name="preparation" maxlength="1800" rows="2"></textarea></label><label>उपयोग की विधि<textarea name="directions" maxlength="1800" rows="2"></textarea></label><label>शोध का शीर्षक या प्रकाशन<textarea name="studyTitle" maxlength="180" rows="2"></textarea></label><label>शोध का HTTPS लिंक<textarea name="studyUrl" maxlength="600" rows="2"></textarea></label><label>शोध का सार और उसकी सीमा<textarea name="studyNote" maxlength="1500" rows="2"></textarea></label><fieldset id="legacyReview" hidden><legend>पहले से प्रकाशित ग्राहक अनुभव</legend><label>ग्राहक का प्रकाशन हेतु नाम<textarea name="reviewName" maxlength="80" rows="2"></textarea></label><label>ग्राहक के अपने शब्द<textarea name="reviewText" maxlength="1200" rows="2"></textarea></label><label><input type="checkbox" name="consent"> ग्राहक ने इस नाम और अनुभव को प्रकाशित करने की अनुमति दी है।</label></fieldset><label>खोज परिणाम का शीर्षक<textarea name="seoTitle" maxlength="120" rows="2"></textarea></label><label>खोज परिणाम का विवरण<textarea name="seoDescription" maxlength="320" rows="2"></textarea></label><button type="submit" class="btn btn-green">उत्पाद पेज सहेजें</button></form>
+            <label><input type="checkbox" id="lowOnly"> Show low-stock products only</label><div class="adm-scroll"><table class="adm-table" id="admProductsTable"></table></div>
+            <form id="guideForm" class="card guide-form"><h3>Product page and SEO</h3><label>Select a product <select id="guideProduct"></select></label><label>Shop category<select name="category"><option value="">General listing</option>{{categoryChoices}}</select></label><label>Product overview<textarea name="overview" maxlength="1500" rows="2"></textarea></label><label>Preparation method (verified details)<textarea name="preparation" maxlength="1800" rows="2"></textarea></label><label>Directions for use<textarea name="directions" maxlength="1800" rows="2"></textarea></label><label>Study title or publication<textarea name="studyTitle" maxlength="180" rows="2"></textarea></label><label>Study URL (HTTPS)<textarea name="studyUrl" maxlength="600" rows="2"></textarea></label><label>Study summary and limitations<textarea name="studyNote" maxlength="1500" rows="2"></textarea></label><fieldset id="legacyReview" hidden><legend>Previously published testimonial</legend><label>Customer display name<textarea name="reviewName" maxlength="80" rows="2"></textarea></label><label>Customer’s own words<textarea name="reviewText" maxlength="1200" rows="2"></textarea></label><label><input type="checkbox" name="consent"> The customer has agreed to publish this name and testimonial.</label></fieldset><label>SEO title<textarea name="seoTitle" maxlength="120" rows="2"></textarea></label><label>Meta description<textarea name="seoDescription" maxlength="320" rows="2"></textarea></label><button type="submit" class="btn btn-green">Save product page</button></form>
             <form id="reviewsForm" class="card guide-form">
-              <h3>ग्राहक अनुभव</h3>
-              <label>उत्पाद <select id="reviewProduct"></select></label>
+              <h3>Customer testimonials</h3>
+              <label>Product <select id="reviewProduct"></select></label>
               <div id="publishedReviews" aria-live="polite"></div>
-              <label>ग्राहक का नाम <input name="name" maxlength="80" required></label>
-              <label>ग्राहक के अपने शब्द <textarea name="text" maxlength="1200" required></textarea></label>
-              <label><input type="checkbox" name="consent" required> ग्राहक ने यह नाम और अनुभव प्रकाशित करने की अनुमति दी है।</label>
-              <button type="submit" class="btn btn-green">अनुभव प्रकाशित करें</button>
+              <label>Customer name <input name="name" maxlength="80" required></label>
+              <label>Customer’s own words <textarea name="text" maxlength="1200" required></textarea></label>
+              <label><input type="checkbox" name="consent" required> The customer has agreed to publish this name and testimonial.</label>
+              <button type="submit" class="btn btn-green">Publish testimonial</button>
             </form>
             <form id="packDiscountForm" class="card">
               <h3>Pack Discounts</h3>
               <label>Product <select id="discountProduct"></select></label>
               <label>Product discount (%) <input id="defaultDiscount" type="number" min="0" max="99.99" step="0.01" required></label>
-              <p class="small">Kisi pack ki alag chhoot ke liye uski row bharein. Khaali row par product discount lagega. Final price nazdeeki rupaye mein hai (minimum ₹1).</p>
+              <p class="small">Enter a discount for an individual pack to override the product discount. Leave it blank to use the product discount. Final prices are rounded to the nearest rupee, with a minimum of ₹1.</p>
               <div class="adm-scroll"><table class="adm-table"><thead><tr><th>Pack</th><th>Base price</th><th>Pack discount (%)</th><th>Final price</th></tr></thead><tbody id="discountRows"></tbody></table></div>
               <button type="submit" class="btn btn-green">Save discounts</button>
             </form>
-            <p class="small">Add Product se nayi khaali row jud jayegi — naam, photo aur price user bharega, tabhi wo product Shop me live hoga. Abhi bina jaankari ke koi product invent nahi kiya gaya hai.</p>
+            <p class="small">Select Add Product to create a listing. Enter its name, image, price and ingredients before setting its status to Live.</p>
           </div>
 
           <!-- CUSTOMERS -->
           <div class="adm-pane" id="adm-pane-customers">
             <h2 style="margin-top:0">Customers</h2>
-            <p class="small" style="max-width:720px">Website par signup kiye hue customers aur unke orders. Mobile number customer ke Delivery Details (address) se aata hai — login (Google/Email) par mobile nahi manga jata aur us par koi OTP verification nahi hoti.</p>
-            <label>ग्राहक खोजें <input id="customerQuery" type="search" placeholder="नाम, फ़ोन या ईमेल"></label><div class="adm-scroll"><table class="adm-table" id="admCustomersTable"></table></div>
+            <p class="small" style="max-width:720px">View registered customers and their orders. Phone numbers come from delivery details.</p>
+            <label>Search customers <input id="customerQuery" type="search" placeholder="Name, phone or email"></label><div class="adm-scroll"><table class="adm-table" id="admCustomersTable"></table></div>
           </div>
 
           <!-- PAYMENTS / RAZORPAY -->
           <div class="adm-pane" id="adm-pane-payments">
             <h2 style="margin-top:0">Payments — Razorpay Integration </h2>
-            <p class="small" style="max-width:740px">Razorpay yahin se connect hoga. Keys daalo, payment methods chuno aur Save karo — checkout par customer ko wahi methods dikhenge (UPI / Card / NetBanking / Wallet Razorpay se, ya COD). Settings server par save hoti hain.</p>
+            <p class="small" style="max-width:740px">Choose the Razorpay mode and payment methods available at checkout, then save your settings.</p>
             <div class="card" style="max-width:760px">
               <div class="auth-field"><label>Mode</label>
                 <div class="mode-toggle" role="group" aria-label="Razorpay mode">
                   <button type="button" id="rzModeTest" class="sel">Test Mode</button>
                   <button type="button" id="rzModeLive">Live Mode</button>
                 </div>
-                <p class="small" style="margin:6px 0 0">Pehle Test Mode me test karo, launch par Live Mode.</p>
+                <p class="small" style="margin:6px 0 0">Choose the mode that matches your Razorpay credentials.</p>
               </div>
-              <div class="auth-field"><label for="rzKeyId">Razorpay Key ID <span class="fill">[FILL: RAZORPAY_KEY_ID]</span></label><input id="rzKeyId" placeholder="rzp_test_… ya rzp_live_…" autocomplete="off" /></div>
-              <div class="auth-field"><label>Razorpay Key Secret — yahan NAHI dala jata</label><div class="auth-note" style="margin:0"><strong>Suraksha:</strong> Key Secret ek private credential hai — wo sirf Razorpay dashboard / server par rehta hai. Website ke browser me use kabhi daala ya save nahi kiya jata. Checkout ke liye sirf upar wali <strong>Key ID (public)</strong> chahiye; order banana aur payment verify karna launch par server se hoga.</div></div>
-              <div class="auth-field"><label>Payment Methods (checkout par yahi dikhenge)</label>
+              <div class="auth-field"><label for="rzKeyId">Razorpay Key ID <span class="fill">[FILL: RAZORPAY_KEY_ID]</span></label><input id="rzKeyId" placeholder="rzp_test_… or rzp_live_…" autocomplete="off" /></div>
+              <div class="auth-field"><label>Razorpay key secret</label><div class="auth-note" style="margin:0">Store the key secret in the Cloudflare Worker settings. The server uses it to create orders and verify payments.</div></div>
+              <div class="auth-field"><label>Checkout payment methods</label>
                 <label class="check-row"><input type="checkbox" id="rzmUpi" checked /> UPI (Razorpay)</label>
                 <label class="check-row"><input type="checkbox" id="rzmCard" checked /> Card — Credit / Debit (Razorpay)</label>
                 <label class="check-row"><input type="checkbox" id="rzmNetbanking" checked /> NetBanking (Razorpay)</label>
                 <label class="check-row"><input type="checkbox" id="rzmWallet" checked /> Wallets (Razorpay)</label>
                 <label class="check-row"><input type="checkbox" id="rzmCod" checked /> Cash on Delivery (COD)</label>
               </div>
-              <div class="auth-field"><label>Webhook URL (Razorpay dashboard me ye lagana hai)</label>
+              <div class="auth-field"><label>Webhook URL for the Razorpay dashboard</label>
                 <div class="webhook-box">https://jogiveda.in/webhooks/razorpay</div>
-                <p class="small" style="margin:6px 0 0">Payment success par webhook se order ka status apne aap “Paid” ho jayega.</p>
+                <p class="small" style="margin:6px 0 0">Razorpay sends payment updates to this URL so the store can reconcile orders.</p>
               </div>
               <button class="btn btn-green" type="button" id="rzSaveBtn">Save — Razorpay Settings</button>
               <p class="small" id="rzSaveMsg" style="margin:10px 0 0"></p>
@@ -97,46 +97,46 @@
           </div>
 
           <!-- CONTENT -->
-          <div class="adm-pane" id="adm-pane-content"><h2>पेज और SEO</h2>
- <label>संपादन के लिए चुनें <select id="cmsPage"></select></label>
+          <div class="adm-pane" id="adm-pane-content"><h2>Pages and SEO</h2>
+ <label>Select an item to edit <select id="cmsPage"></select></label>
  <fieldset id="cmsEditor" disabled><div id="cmsFields"></div><div class="cms-actions">
- <button type="button" class="btn btn-green" id="cmsSave">ड्राफ्ट सहेजें</button><a class="btn btn-ghost" id="cmsPreview" target="_blank" rel="noopener">प्रीव्यू</a>
- <button type="button" class="btn btn-primary" id="cmsPublish">प्रकाशित करें</button><button type="button" class="btn btn-ghost" id="cmsRestore">पिछला संस्करण बहाल करें</button></div></fieldset><p role="status" id="cmsStatus"></p></div>
- <div class="adm-pane" id="adm-pane-media"><h2>मीडिया लाइब्रेरी</h2><label>तस्वीर अपलोड करें <input type="file" id="cmsUpload" accept="image/webp,image/jpeg,image/png"></label><p id="mediaStatus" role="status"></p><div id="cmsAssets"></div><button id="moreMedia" type="button" hidden>और तस्वीरें</button></div>
+ <button type="button" class="btn btn-green" id="cmsSave">Save draft</button><a class="btn btn-ghost" id="cmsPreview" target="_blank" rel="noopener">Preview</a>
+ <button type="button" class="btn btn-primary" id="cmsPublish">Publish</button><button type="button" class="btn btn-ghost" id="cmsRestore">Restore previous version</button></div></fieldset><p role="status" id="cmsStatus"></p></div>
+ <div class="adm-pane" id="adm-pane-media"><h2>Media library</h2><label>Upload image <input type="file" id="cmsUpload" accept="image/webp,image/jpeg,image/png"></label><p id="mediaStatus" role="status"></p><div id="cmsAssets"></div><button id="moreMedia" type="button" hidden>Load more images</button></div>
  <!-- SETTINGS -->
           <div class="adm-pane" id="adm-pane-settings">
             <h2 style="margin-top:0">Settings</h2>
             <div class="card" style="max-width:760px">
-              <div class="switch-row"><span><strong>Google Login</strong><br /><span class="small">“Google se Continue Karo” button login/signup me dikhega</span></span><span class="switch"><input type="checkbox" id="setGoogleLogin" checked /><span class="track"></span></span></div>
-              <div class="switch-row"><span><strong>Email Login</strong><br /><span class="small">Email + Password se login/signup chalega</span></span><span class="switch"><input type="checkbox" id="setEmailLogin" checked /><span class="track"></span></span></div>
-              <div class="switch-row"><span><strong>Mobile Mandatory — Address Par</strong><br /><span class="small">Delivery Details (address) bharte time 10-digit mobile number mandatory rahega — bina OTP / verification ke</span></span><span class="switch"><input type="checkbox" id="setMobileMandatory" checked /><span class="track"></span></span></div>
-              <div class="switch-row"><span><strong>COD (Cash on Delivery)</strong><br /><span class="small">Band karne par checkout me COD option nahi dikhega</span></span><span class="switch"><input type="checkbox" id="setCod" checked /><span class="track"></span></span></div>
-              <div class="switch-row"><span><strong>Free Delivery</strong><br /><span class="small">Saare orders par Free Delivery — koi shipping charge nahi</span></span><span class="switch"><input type="checkbox" id="setFreeDelivery" checked /><span class="track"></span></span></div>
-              <p class="small" style="margin:14px 0 0">Settings change karte hi save ho jati hain. Shipping: 7 din me delivery. Mobile OTP verification is website par <strong>nahi</strong> hai — website hai, app nahi.</p>
+              <div class="switch-row"><span><strong>Google Login</strong><br /><span class="small">Show the Google sign-in button.</span></span><span class="switch"><input type="checkbox" id="setGoogleLogin" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>Email Login</strong><br /><span class="small">Allow customers to sign up or sign in with email and password.</span></span><span class="switch"><input type="checkbox" id="setEmailLogin" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>Require a delivery phone number</strong><br /><span class="small">Require a 10-digit phone number in the delivery address.</span></span><span class="switch"><input type="checkbox" id="setMobileMandatory" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>COD (Cash on Delivery)</strong><br /><span class="small">Offer cash on delivery at checkout.</span></span><span class="switch"><input type="checkbox" id="setCod" checked /><span class="track"></span></span></div>
+              <div class="switch-row"><span><strong>Free Delivery</strong><br /><span class="small">Offer free shipping on all orders.</span></span><span class="switch"><input type="checkbox" id="setFreeDelivery" checked /><span class="track"></span></span></div>
+              <p class="small" style="margin:14px 0 0">These switches save automatically.</p>
             </div>
-            <label>घोषणा पट्टी <input id="cntAnnounce"></label> <button type="button" id="cntSaveBtn">घोषणा सहेजें</button>
+            <label>Announcement bar <input id="cntAnnounce"></label> <button type="button" id="cntSaveBtn">Save announcement</button>
             <div class="card" style="max-width:860px;margin-top:18px">
-              <h3 style="margin-top:0">AI Access — robots.txt / sitemap.xml / llms.txt (sirf Admin ke liye)</h3>
-              <p class="small">Ye files <strong>main website par kahin nahi dikhti</strong> — na menu me, na footer me, na koi page par. Ye sirf apne slug se khulti hain: <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>. AI ke liye <strong>100% OPEN</strong> hai — search, answer aur training bots sab Allow hain; sirf <code>/admin/</code>, <code>/account/</code>, <code>/checkout/</code> private hain. Neeche wahi content hai jo slug par khulta hai — yahan se verify kar sakte ho.</p>
-              <p style="margin:14px 0 6px"><strong>robots.txt</strong> — <a href="/robots.txt" class="link-btn" data-nav="file-robots">Slug par kholo →</a></p>
+              <h3 style="margin-top:0">Search and AI crawler files</h3>
+              <p class="small">Open a file to see the version served to search engines and other crawlers.</p>
+              <p style="margin:14px 0 6px"><strong>robots.txt</strong> — <a href="/robots.txt" class="link-btn" data-nav="file-robots">Open file →</a></p>
               <pre class="spec" id="admAiRobots" style="max-height:300px;overflow:auto"></pre>
-              <p style="margin:18px 0 6px"><strong>sitemap.xml</strong> — <a href="/sitemap.xml" class="link-btn" data-nav="file-sitemap">Slug par kholo →</a></p>
+              <p style="margin:18px 0 6px"><strong>sitemap.xml</strong> — <a href="/sitemap.xml" class="link-btn" data-nav="file-sitemap">Open file →</a></p>
               <pre class="spec" id="admAiSitemap" style="max-height:260px;overflow:auto"></pre>
-              <p style="margin:18px 0 6px"><strong>llms.txt</strong> — <a href="/llms.txt" class="link-btn" data-nav="file-llms">Slug par kholo →</a></p>
+              <p style="margin:18px 0 6px"><strong>llms.txt</strong> — <a href="/llms.txt" class="link-btn" data-nav="file-llms">Open file →</a></p>
               <pre class="spec" id="admAiLlms" style="max-height:260px;overflow:auto"></pre>
-              <p style="margin:18px 0 6px"><strong>llms-full.txt</strong> — <a href="/llms-full.txt" class="link-btn" data-nav="file-llmsfull">Slug par kholo →</a></p>
+              <p style="margin:18px 0 6px"><strong>llms-full.txt</strong> — <a href="/llms-full.txt" class="link-btn" data-nav="file-llmsfull">Open file →</a></p>
               <pre class="spec" id="admAiLlmsFull" style="max-height:260px;overflow:auto"></pre>
             </div>
-      <h2 style="margin-top:48px">Landing pages — Meta Ads ke 5 alag URL (copy karke ad me lagao)</h2>
-      <p style="max-width:820px">Har problem/angle ka apna page hai. Price ({{price1}}), cart aur checkout sab pages par ek hi hai. UTM sirf tracking ke liye hai — headline har page ki fixed hai. Saare pages <code>noindex</code> hain.</p>
+      <h2 style="margin-top:48px">Campaign landing pages</h2>
+      <p style="max-width:820px">Each campaign has its own landing page. All five use the same price ({{price1}}), cart and checkout. UTM parameters track campaigns. These pages use <code>noindex</code>.</p>
       <div class="adm-scroll">
       <table class="adm-table">
-        <tr><th>Page</th><th>URL — ad me yahi lagana hai</th><th>H1 (ad se match)</th><th>Action</th></tr>
-        <tr><td><strong>Hair Fall</strong></td><td><code>https://jogiveda.in/landing/hair-fall</code></td><td>बाल झड़ना और हेयर ऑयल के दावे</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/hair-fall">URL Dikhao</button> <a href="/landing/hair-fall" class="btn btn-primary btn-sm" data-nav="landing-hair-fall">Preview</a></td></tr>
-        <tr><td><strong>Dandruff</strong></td><td><code>https://jogiveda.in/landing/dandruff</code></td><td>रूसी और स्कैल्प की देखभाल</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/dandruff">URL Dikhao</button> <a href="/landing/dandruff" class="btn btn-primary btn-sm" data-nav="landing-dandruff">Preview</a></td></tr>
-        <tr><td><strong>Hair Growth</strong></td><td><code>https://jogiveda.in/landing/hair-growth</code></td><td>हेयर ग्रोथ और जड़ी-बूटियों के शोध</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/hair-growth">URL Dikhao</button> <a href="/landing/hair-growth" class="btn btn-primary btn-sm" data-nav="landing-hair-growth">Preview</a></td></tr>
-        <tr><td><strong>18 Herbs</strong></td><td><code>https://jogiveda.in/landing/18-herbs</code></td><td>हेयर ऑयल की 18 जड़ी-बूटियाँ</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/18-herbs">URL Dikhao</button> <a href="/landing/18-herbs" class="btn btn-primary btn-sm" data-nav="landing-18-herbs">Preview</a></td></tr>
-        <tr><td><strong>Founder</strong></td><td><code>https://jogiveda.in/landing/founder</code></td><td>Khandani Vaidya Jitendra Jogi Ka Jogi Veda</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/founder">URL Dikhao</button> <a href="/landing/founder" class="btn btn-primary btn-sm" data-nav="landing-founder">Preview</a></td></tr>
+        <tr><th>Page</th><th>Campaign URL</th><th>Page topic</th><th>Action</th></tr>
+        <tr><td><strong>Hair Fall</strong></td><td><code>https://jogiveda.in/landing/hair-fall</code></td><td>Hair loss and hair oil claims</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/hair-fall">Copy URL</button> <a href="/landing/hair-fall" class="btn btn-primary btn-sm" data-nav="landing-hair-fall">Preview</a></td></tr>
+        <tr><td><strong>Dandruff</strong></td><td><code>https://jogiveda.in/landing/dandruff</code></td><td>Dandruff and scalp care</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/dandruff">Copy URL</button> <a href="/landing/dandruff" class="btn btn-primary btn-sm" data-nav="landing-dandruff">Preview</a></td></tr>
+        <tr><td><strong>Hair Growth</strong></td><td><code>https://jogiveda.in/landing/hair-growth</code></td><td>Research on herbs and hair growth</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/hair-growth">Copy URL</button> <a href="/landing/hair-growth" class="btn btn-primary btn-sm" data-nav="landing-hair-growth">Preview</a></td></tr>
+        <tr><td><strong>18 Herbs</strong></td><td><code>https://jogiveda.in/landing/18-herbs</code></td><td>The 18 herbs in the hair oil</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/18-herbs">Copy URL</button> <a href="/landing/18-herbs" class="btn btn-primary btn-sm" data-nav="landing-18-herbs">Preview</a></td></tr>
+        <tr><td><strong>Founder</strong></td><td><code>https://jogiveda.in/landing/founder</code></td><td>Jitendra Jogi and the origins of Jogi Veda</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-copy="/landing/founder">Copy URL</button> <a href="/landing/founder" class="btn btn-primary btn-sm" data-nav="landing-founder">Preview</a></td></tr>
         </table>
       </div>
 
