@@ -1,6 +1,10 @@
 function switchAdminTab(tab){
-  var tabs = ["dashboard","orders","products","customers","payments","content","settings"];
+  var tabs = ["dashboard","orders","products","customers","payments","content","media","settings"];
   tabs.forEach(function(t){ var p = document.getElementById("adm-pane-"+t); if (p) p.classList.toggle("active", t===tab); });
+  const selected=document.querySelector('#cmsSidebar [data-adm-tab="'+tab+'"]');
+  if(selected)byId('cmsSection').textContent=selected.textContent;
+  if(matchMedia('(max-width: 760px)').matches)setAdminMenu(false);
+  if(tab==='media')window.loadCmsMedia?.();
   var btns = document.querySelectorAll("[data-adm-tab]");
   for (var i=0;i<btns.length;i++) btns[i].classList.toggle("sel", btns[i].getAttribute("data-adm-tab")===tab);
 }
@@ -9,25 +13,16 @@ function ordersTableHtml(list, withStatus){
   var html = "<tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Product / Pack</th><th>Amount</th><th>Payment</th><th>Status</th></tr>";
   list.forEach(function(o){
     html += '<tr class="adm-row" data-oid="' + esc(o.id) + '"><td><strong>' + esc(o.id) + '</strong>' + (o.demo ? ' <span class="demo-tag">DEMO</span>' : '') + '</td><td style="white-space:nowrap">' + fmtDate(o.date) + '</td><td>' + esc(o.name) + '<br /><span class="small">+91 ' + esc(o.mobile || "—") + '</span></td><td>' + esc(o.product) + '</td><td>' + (o.amount ? ("₹" + o.amount) : "—") + '</td><td>' + esc(o.payment) + '</td><td>' + (withStatus && o.status!=="Payment pending" ? ('<select class="adm-status" data-oid="' + esc(o.id) + '">' + (o.payment==="COD"?ORDER_STATUSES:ORDER_STATUSES.filter(function(st){return st!=="COD Collected";})).map(function(st){ return '<option' + (st===o.status ? " selected" : "") + '>' + st + '</option>'; }).join("") + '</select>') : ('<span class="status-pill">' + esc(o.status) + '</span>')) + '</td></tr>';
-    html += '<tr class="adm-detail" style="display:none"><td colspan="7"><strong>Delivery Address:</strong> ' + esc(o.address || "—") + (o.city ? (", " + esc(o.city)) : "") + (o.pin ? (" — " + esc(o.pin)) : "") + '<br /><strong>Mobile:</strong> +91 ' + esc(o.mobile || "—") + (o.email ? (' &nbsp;•&nbsp; <strong>Email:</strong> ' + esc(o.email)) : "") + '<br /><span class="small">Row par dobara click karne se ye band ho jayega.</span></td></tr>';
+    html += '<tr class="adm-detail" style="display:none"><td colspan="7"><strong>Delivery Address:</strong> ' + esc(o.address || "—") + (o.city ? (", " + esc(o.city)) : "") + (o.pin ? (" — " + esc(o.pin)) : "") + '<br /><strong>Mobile:</strong> +91 ' + esc(o.mobile || "—") + (o.email ? (' &nbsp;•&nbsp; <strong>Email:</strong> ' + esc(o.email)) : "") + (withStatus?'<br><label>ट्रैकिंग लिंक <input type="url" value="'+esc(o.tracking)+'" placeholder="https://…"></label> <button type="button" data-track="'+esc(o.id)+'">सहेजें</button>':'') + '<br /><span class="small">Row par dobara click karne se ye band ho jayega.</span></td></tr>';
   });
   return html;
 }
 function renderAdmin(){
   var orders = getOrders();
   var products = getProducts();
-  var t = todayStr();
-  var todayCount = orders.filter(function(o){ return o.date===t && o.status!=="Payment pending"; }).length;
-  var sales = orders.filter(function(o){return o.status!=="Payment pending";}).reduce(function(sum,o){ return sum + (parseInt(o.amount,10)||0); }, 0);
-  var pending = orders.filter(function(o){ return o.status==="New" || o.status==="Confirm"; }).length;
-  var stock = products.length ? (parseInt(products[0].stock,10)||0) : 0;
-  var k;
-  k = document.getElementById("kpiTodayOrders"); if (k) k.textContent = todayCount;
-  k = document.getElementById("kpiTotalSales"); if (k) k.textContent = "₹" + sales;
-  k = document.getElementById("kpiPending"); if (k) k.textContent = pending;
-  k = document.getElementById("kpiLowStock"); if (k) k.innerHTML = stock + (stock < 20 ? ' <span class="demo-tag">LOW STOCK</span>' : "");
+  syncAdminKpis();
   var rt = document.getElementById("admRecentTable"); if (rt) rt.innerHTML = ordersTableHtml(orders.slice(0,5), false);
-  var ot = document.getElementById("admOrdersTable"); if (ot) ot.innerHTML = ordersTableHtml(orders, true);
+  var ot = document.getElementById("admOrdersTable"); if (ot) ot.innerHTML = ordersTableHtml(filteredOrders(), true);
   var pt = document.getElementById("admProductsTable");
   if (pt){
     var ph = "<tr><th>Photo</th><th>Product Naam</th><th>Pack</th><th>Price (₹)</th><th>Stock (bottles)</th><th>Status</th></tr>";
@@ -50,6 +45,7 @@ function renderAdmin(){
     if (!seq.length) ch += '<tr><td colspan="5" style="padding:18px">Abhi koi customer nahi hai — pehla signup/order aate hi yahan dikhega.</td></tr>';
     seq.forEach(function(key){ var c = map[key]; ch += '<tr><td><strong>' + esc(c.name || "—") + '</strong></td><td>' + esc(c.email || "—") + '</td><td>' + (c.mobile ? ("+91 " + esc(c.mobile)) : "— (address par milega)") + '</td><td>' + c.orders + '</td><td>' + (c.demo ? '<span class="demo-tag">DEMO</span>' : '<span class="status-pill">Website Signup</span>') + '</td></tr>'; });
     ct.innerHTML = ch;
+    filterCustomers();
   }
   if (!adminFormsFilled){
     adminFormsFilled = true;

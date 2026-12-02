@@ -49,6 +49,7 @@ function refreshAdmin(){
  guideSelector.innerHTML=selector.innerHTML;
  if(state.products.some(p=>String(p.id)===previous))guideSelector.value=previous;
  showGuideProduct();
+ filterStock();
  const table=byId('admProductsTable');
  const rows=Array.from(table.rows);if(rows.length)rows[0].insertAdjacentHTML('beforeend','<th>Image URL / Ingredients</th>');
  rows.slice(1).forEach((row,i)=>{const p=state.products[i];row.insertAdjacentHTML('beforeend','<td><input type="text" aria-label="Image URL" placeholder="https://…" data-prod="'+i+'" data-field="img" value="'+esc(p.img||'')+'"><textarea aria-label="Ingredients" data-prod="'+i+'" data-field="ingredients">'+esc(p.ingredients||'')+'</textarea></td>');});
@@ -62,19 +63,40 @@ function refreshAdmin(){
   label.append(input);
   row.lastElementChild.append(label);
  });
- if(!state.settings.content.headline)byId('cntHeadline').value=byId('dashHeadline').textContent;
- if(!state.settings.content.announce)byId('cntAnnounce').value=byId('announceBar').textContent;
+}
+function orderMatches(order,filter){
+ switch(filter){
+  case 'today':return order.date===todayStr()&&order.status!=='Payment pending';
+  case 'pending':return ['New','Confirm','Packed'].includes(order.status);
+  case 'paid':return order.status==='COD Collected'||(order.payment!=='COD'&&order.status!=='Payment pending');
+  case 'cod':return order.payment==='COD'&&order.status!=='COD Collected'&&order.status!=='Payment pending';
+  default:return true;
+ }
+}
+function filteredOrders(){
+ const query=byId('orderQuery').value.trim().toLowerCase();
+ return getOrders().filter(o=>orderMatches(o,byId('orderFilter').value)&&[o.id,o.name,o.mobile,o.email,o.status].join(' ').toLowerCase().includes(query));
+}
+function filterCustomers(){
+ const q=byId('customerQuery').value.trim().toLowerCase();
+ for(const row of Array.from(byId('admCustomersTable').rows).slice(1))row.hidden=!row.textContent.toLowerCase().includes(q);
+}
+function filterStock(){
+ const only=byId('lowOnly').checked;
+ Array.from(byId('admProductsTable').rows).slice(1).forEach((row,i)=>{const p=state.products[i];row.hidden=only&&!(p.status==='Live'&&p.stock<20);});
 }
 function syncAdminKpis(){
- const orders=getOrders(),products=getProducts(),t=todayStr();
- const todayCount=orders.filter(o=>o.date===t&&o.status!=='Payment pending').length;
- const sales=orders.filter(o=>o.status!=='Payment pending').reduce((sum,o)=>sum+(parseInt(o.amount,10)||0),0);
- const pending=orders.filter(o=>o.status==='New'||o.status==='Confirm').length;
- const stock=products.length?(parseInt(products[0].stock,10)||0):0;
- if(byId('kpiTodayOrders'))byId('kpiTodayOrders').textContent=todayCount;
- if(byId('kpiTotalSales'))byId('kpiTotalSales').textContent='₹'+sales;
- if(byId('kpiPending'))byId('kpiPending').textContent=pending;
- if(byId('kpiLowStock'))byId('kpiLowStock').innerHTML=stock+(stock<20?' <span class="demo-tag">LOW STOCK</span>':'');
+ const orders=getOrders();
+ for(const [key,id] of [['today','kpiTodayOrders'],['pending','kpiPending'],['paid','kpiTotalSales'],['cod','kpiCod']]){
+  const matches=orders.filter(o=>orderMatches(o,key));
+  byId(id).textContent=['paid','cod'].includes(key)?'₹'+matches.reduce((sum,o)=>sum+Number(o.amount),0).toLocaleString('en-IN'):matches.length;
+ }
+ byId('kpiLowStock').textContent=getProducts().filter(p=>p.status==='Live'&&p.stock<20).length;
+ filterStock();
+}
+function setAdminMenu(open){
+ byId('adminApp').classList.toggle('sidebar-hidden',!open);
+ byId('cmsMenu').setAttribute('aria-expanded',String(open));
 }
 async function adminUpdate(action,body,keepProducts=false){
  const result=await api(action,body);Object.assign(state,result);
@@ -83,6 +105,25 @@ async function adminUpdate(action,body,keepProducts=false){
 }
 function startAdmin(){
  refreshAdmin();
+ setAdminMenu(!matchMedia('(max-width: 760px)').matches);
+ byId('cmsMenu').onclick=()=>setAdminMenu(byId('cmsMenu').getAttribute('aria-expanded')!=='true');
+ const renderOrders=()=>{byId('admOrdersTable').innerHTML=ordersTableHtml(filteredOrders(),true);};
+ byId('orderQuery').oninput=renderOrders;
+ byId('orderFilter').onchange=renderOrders;
+ byId('customerQuery').oninput=filterCustomers;
+ byId('lowOnly').onchange=filterStock;
+ document.addEventListener('click',async e=>{
+  const filter=e.target.closest('[data-filter]')?.dataset.filter;
+  if(filter==='stock'){switchAdminTab('products');byId('lowOnly').checked=true;filterStock();}
+  else if(filter){switchAdminTab('orders');byId('orderQuery').value='';byId('orderFilter').value=filter;renderOrders();}
+  const copy=e.target.closest('[data-copy]');if(copy)copyUrl(copy.dataset.copy);
+  const track=e.target.closest('[data-track]');
+  if(track){
+   const url=track.parentElement.querySelector('input').value.trim();
+   try{await cmsRequest('',{operation:'tracking',id:track.dataset.track,url});getOrders().find(o=>o.id===track.dataset.track).tracking=url;showToast('ट्रैकिंग सहेजी गई।');}
+   catch(error){showToast(error.message);}
+  }
+ });
  byId('guideProduct').addEventListener('change',showGuideProduct);
  const reviewForm=byId('reviewsForm'),reviewSelector=byId('reviewProduct');
  let reviewToken=crypto.randomUUID();
@@ -161,7 +202,7 @@ function startAdmin(){
  });
  bind('adminLogoutBtn','click',async()=>{await api('owner-logout');location.reload();});
  bind('admAddProduct','click',()=>adminUpdate('add-product',{}));
- bind('cntSaveBtn','click',async()=>{await adminUpdate('settings',{key:'content',value:{headline:value('cntHeadline'),announce:value('cntAnnounce')}});byId('dashHeadline').textContent=value('cntHeadline');byId('announceBar').textContent=value('cntAnnounce');});
+ bind('cntSaveBtn','click',async()=>{await adminUpdate('settings',{key:'content',value:{headline:state.settings.content.headline||'',announce:value('cntAnnounce')}});});
  for(const [id,val] of [['rzModeTest','test'],['rzModeLive','live']])byId(id).addEventListener('click',()=>{mode=val;byId('rzModeTest').classList.toggle('sel',val==='test');byId('rzModeLive').classList.toggle('sel',val==='live');});
  bind('rzSaveBtn','click',()=>adminUpdate('settings',{key:'razorpay',value:{mode,keyId:value('rzKeyId'),methods:Object.fromEntries(['Upi','Card','Netbanking','Wallet','Cod'].map(name=>[name.toLowerCase(),byId('rzm'+name).checked]))}}));
  const webhook=document.querySelector('.webhook-box');if(webhook)webhook.textContent=location.origin+'/webhooks/razorpay';

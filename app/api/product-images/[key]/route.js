@@ -25,7 +25,7 @@ export async function POST(request, { params }) {
   const bucket = productImages();
   if (!bucket) return new Response('Photo storage abhi configure nahi hai.', { status: 503 });
   const { key: id } = await params;
-  if (!/^[1-9]\d*$/.test(id) || !await productById(Number(id))) return new Response(null, { status: 404 });
+  if (id!=='library' && (!/^[1-9]\d*$/.test(id) || !await productById(Number(id)))) return new Response(null, { status: 404 });
   const reader = request.body?.getReader();
   if (!reader) return new Response(null, { status: 400 });
   const chunks = [];
@@ -46,6 +46,6 @@ export async function POST(request, { params }) {
   const key = createHash('sha256').update(bytes).digest('hex') + '.' + extension;
   await bucket.put('products/' + key, bytes, { httpMetadata: { contentType: mime[extension] } });
   const url = '/api/product-images/' + key;
-  await updateProductField(Number(id), 'img', url);
+  if(id!=='library')await updateProductField(Number(id), 'img', url);
   return Response.json({ url });
 }

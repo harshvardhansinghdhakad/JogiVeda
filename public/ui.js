@@ -1,8 +1,3 @@
-function showToast(msg){
-  var t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  setTimeout(function(){ t.classList.remove("show"); }, 3400);
-}
 function updateSticky(){
   var show = (currentView === "product" || currentView === "home" || isLandingView(currentView)) && window.innerWidth < 900;
   document.getElementById("stickyCta").classList.toggle("show", show);
@@ -15,7 +10,7 @@ function selectedPack(){
 }
 function openCart(){ document.getElementById("cartDrawer").classList.add("open"); }
 function closeCart(){ document.getElementById("cartDrawer").classList.remove("open"); }
-function waMsg(){ window.open("https://wa.me/919893658240?text=Namaste%2C%20mujhe%20Jogi%20Veda%20Hair%20Oil%20ke%20baare%20me%20jaanna%20hai.", "_blank", "noopener"); }
+function waMsg(){ window.open("https://wa.me/"+state.contactPhone+"?text=Namaste%2C%20mujhe%20Jogi%20Veda%20Hair%20Oil%20ke%20baare%20me%20jaanna%20hai.", "_blank", "noopener"); }
 function isLandingView(v){ return v.indexOf("landing-") === 0; }
 /* Global click delegation for nav + actions */
 document.addEventListener("click", function(e){
@@ -155,10 +150,6 @@ window.addEventListener("resize", updateSticky);
 function cleanMobile(v){ v = (v||"").replace(/\D/g,""); if (v.length===12 && v.indexOf("91")===0) v = v.slice(2); if (v.length===11 && v.charAt(0)==="0") v = v.slice(1); return v; }
 function isValidMobile(v){ return /^[6-9]\d{9}$/.test(cleanMobile(v)); }
 function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v||"").trim()); }
-function showErr(id, msg){ var el = document.getElementById(id); if (!el) return; el.textContent = msg; el.classList.add("show"); }
-function hideErr(id){ var el = document.getElementById(id); if (el) el.classList.remove("show"); }
-function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function fmtDate(iso){ if(!iso) return "—"; var p=iso.split("-"); if(p.length!==3) return iso; var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return p[2]+" "+months[parseInt(p[1],10)-1]+" "+p[0]; }
 function switchAuthTab(tab){
   var s = getSettings();
   var tabs = ["google","email"];
@@ -320,8 +311,8 @@ function renderAccount(){
       var html = "";
       ords.forEach(function(o){
         const delivered=['Delivered','COD Collected'].includes(o.status);
-        const review=delivered ? '<br><a href="https://wa.me/919893658240?text='+encodeURIComponent('नमस्ते, मैं अपने जोगी वेदा ऑर्डर '+o.id+' का अनुभव साझा करना चाहता हूँ।')+'" target="_blank" rel="noopener">WhatsApp पर अपना अनुभव साझा करें</a>' : '';
-        html += '<div class="card" style="padding:14px 16px;margin-bottom:10px"><strong>Order ' + esc(o.id) + '</strong> • ' + fmtDate(o.date) + ' <span class="status-pill">' + esc(o.status) + '</span><br /><span class="small">' + esc(o.product) + '<br />Amount: ' + (o.amount ? ("₹" + o.amount) : "—") + ' • Payment: ' + esc(o.payment) + ' • Free Delivery • 7 din me delivery</span>'+review+'</div>'; });
+        const review=delivered ? '<br><a href="https://wa.me/'+state.contactPhone+'?text='+encodeURIComponent('नमस्ते, मैं अपने जोगी वेदा ऑर्डर '+o.id+' का अनुभव साझा करना चाहता हूँ।')+'" target="_blank" rel="noopener">WhatsApp पर अपना अनुभव साझा करें</a>' : '';
+        html += '<div class="card" style="padding:14px 16px;margin-bottom:10px"><strong>Order ' + esc(o.id) + '</strong> • ' + fmtDate(o.date) + ' <span class="status-pill">' + esc(o.status) + '</span><br /><span class="small">' + esc(o.product) + '<br />Amount: ' + (o.amount ? ("₹" + o.amount) : "—") + ' • Payment: ' + esc(o.payment) + ' • Free Delivery • 7 din me delivery</span>'+(o.tracking?'<br><a href="'+esc(o.tracking)+'" target="_blank" rel="noopener noreferrer">डिलीवरी ट्रैक करें</a>':'')+review+'</div>'; });
       list.innerHTML = html;
     } else { list.innerHTML = ""; if (empty) empty.style.display = "block"; }
   }
@@ -423,5 +414,7 @@ document.querySelectorAll('.herb-gallery').forEach(gallery => {
   }, true);
   gallery.dataset.ready = '';
   controls.hidden = false;
-  slides[1].inert = true;
+  slides.forEach((slide,i)=>{slide.inert=i!==0;});
+  status.textContent='1 / '+slides.length;
+  controls.hidden=slides.length<2;
 });
