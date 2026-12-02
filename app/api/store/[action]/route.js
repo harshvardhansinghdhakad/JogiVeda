@@ -11,6 +11,7 @@ import { identity,login,logout } from '../../../../lib/http';
 import { verifyGoogleIdentity } from '../../../../lib/firebase-google';
 import { findGoogleUser, createGoogleUser } from '../../../../lib/store';
 const safeUser=async()=>{const id=await identity('user');check(id,'Pehle login karein.',401);return id;};
+const checkoutOwner=async()=>{const id=(await identity('user'))||(await identity('guest'));check(id,'Checkout session expired. Open checkout again.',401);return id;};
 const emailOK=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)&&e.length<=254;
 const passOK=p=>typeof p==='string'&&p.length>=8&&p.length<=128&&/\d/.test(p);
 const cleanText=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
@@ -26,6 +27,12 @@ async function run(action,b,req){
    if(email)await rate(action+':'+email);
  }
  switch(action){
+  case 'start-guest':{
+   if(await identity('user')||await identity('guest'))return {};
+   await rate('guest:'+ (req.headers.get('cf-connecting-ip')||req.headers.get('x-real-ip')||'local'),30);
+   const guest=await createEmailUser('guest:'+randomBytes(24).toString('hex'),'Guest',null);
+   await login(guest.id,'guest',req.url);return {};
+  }
   case 'google-login': {
     check(req.headers.get('origin') === origin(req.url), 'Request origin does not match SITE_URL.', 403);
     check(s.googleLogin, 'Google login abhi band hai.', 403);
@@ -79,8 +86,8 @@ async function run(action,b,req){
   case 'address':{const uid=await safeUser();await saveAddress(uid,delivery(b.delivery,s.mobileMandatory));return {user:await userInfo(uid)};}
   case 'remove-address':{const uid=await safeUser();await removeAddress(uid,Number(b.id));return {user:await userInfo(uid)};}
   case 'checkout':{
-   const uid=await safeUser();let row=await reserve(uid,b);
-   if(row.status!=='Payment pending')return {orderId:'JV'+row.id,complete:true,user:await userInfo(uid),orders:await listOrders(uid),products:(await catalog()).filter(x=>x.id===1||x.status==='Live')};
+   const uid=await checkoutOwner();let row=await reserve(uid,b);
+   if(row.status!=='Payment pending')return {orderId:'JV'+row.id,complete:true,user:await userInfo(await identity('user')),orders:await listOrders(uid),products:(await catalog()).filter(x=>x.id===1||x.status==='Live')};
    const keys=await paymentKeys();check(keys,'Payment settings check karein.',503);
    if(!row.gateway){
     const g=await gateway('orders',keys,{amount:row.amount*100,currency:'INR',receipt:'JV'+row.id});
@@ -89,11 +96,11 @@ async function run(action,b,req){
    return {orderId:'JV'+row.id,key:keys.key,gateway:row.gateway,amount:row.amount*100};
   }
   case 'verify':{
-   const uid=await safeUser();const r=await orderByGateway(uid,String(b.gateway));
+   const uid=await checkoutOwner();const r=await orderByGateway(uid,String(b.gateway));
    const keys=await paymentKeys();check(r&&keys,'Payment order nahi mila.');
    check(/^pay_\w+$/.test(b.payment)&&same(createHmac('sha256',keys.secret).update(r.gateway+'|'+b.payment).digest('hex'),b.signature),'Payment signature invalid.',403);
    const p=await gateway('payments/'+b.payment,keys);
-   check(p.status==='captured'&&p.order_id===r.gateway&&p.currency==='INR','Payment confirmation pending hai.',409);await markPaid(r.gateway,p.id,p.amount);return {orderId:'JV'+r.id,complete:true,user:await userInfo(uid),orders:await listOrders(uid),products:(await catalog()).filter(x=>x.id===1||x.status==='Live')};
+   check(p.status==='captured'&&p.order_id===r.gateway&&p.currency==='INR','Payment confirmation pending hai.',409);await markPaid(r.gateway,p.id,p.amount);return {orderId:'JV'+r.id,complete:true,user:await userInfo(await identity('user')),orders:await listOrders(uid),products:(await catalog()).filter(x=>x.id===1||x.status==='Live')};
   }
  }
  check(!!(await identity('admin')),'Owner login required.',403);

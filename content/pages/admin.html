@@ -101,7 +101,15 @@
  <label>Select an item to edit <select id="cmsPage"></select></label>
  <fieldset id="cmsEditor" disabled><div id="cmsFields"></div><div class="cms-actions">
  <button type="button" class="btn btn-green" id="cmsSave">Save draft</button><a class="btn btn-ghost" id="cmsPreview" target="_blank" rel="noopener">Preview</a>
- <button type="button" class="btn btn-primary" id="cmsPublish">Publish</button><button type="button" class="btn btn-ghost" id="cmsRestore">Restore previous version</button></div></fieldset><p role="status" id="cmsStatus"></p></div>
+ <button type="button" class="btn btn-primary" id="cmsPublish" aria-haspopup="dialog">Review changes</button><button type="button" class="btn btn-ghost" id="cmsRestore">Restore previous version</button></div></fieldset><p role="status" id="cmsStatus"></p>
+ <dialog id="cmsReview" aria-labelledby="cmsReviewTitle">
+  <h2 id="cmsReviewTitle" tabindex="-1">Review changes</h2>
+  <p id="cmsReviewPage"></p>
+  <div id="cmsComparison"></div>
+  <p id="cmsReviewNote"></p>
+  <div class="cms-actions"><button type="button" class="btn btn-ghost" id="cmsReviewBack">Back to editor</button>
+  <button type="button" class="btn btn-green" id="cmsConfirmPublish">Publish changes</button></div>
+ </dialog></div>
  <div class="adm-pane" id="adm-pane-media"><h2>Media library</h2><label>Upload image <input type="file" id="cmsUpload" accept="image/webp,image/jpeg,image/png"></label><p id="mediaStatus" role="status"></p><div id="cmsAssets"></div><button id="moreMedia" type="button" hidden>Load more images</button></div>
  <!-- SETTINGS -->
           <div class="adm-pane" id="adm-pane-settings">
@@ -128,7 +136,7 @@
               <pre class="spec" id="admAiLlmsFull" style="max-height:260px;overflow:auto"></pre>
             </div>
       <h2 style="margin-top:48px">Campaign landing pages</h2>
-      <p style="max-width:820px">Each campaign has its own landing page. All five use the same price ({{price1}}), cart and checkout. UTM parameters track campaigns. These pages use <code>noindex</code>.</p>
+      <p style="max-width:820px">Use the <a href="/products/jogi-veda-natural-hair-oil-100ml">hair oil product page</a> as the destination for Meta ads. Use UTM parameters to distinguish campaigns. The legacy links below use <code>noindex</code>.</p>
       <div class="adm-scroll">
       <table class="adm-table">
         <tr><th>Page</th><th>Campaign URL</th><th>Page topic</th><th>Action</th></tr>

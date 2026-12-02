@@ -23,5 +23,9 @@
   "landing-18-herbs": "/landing/18-herbs",
   "landing-founder": "/landing/founder",
   "hair-oil": "/collections/ayurvedic-hair-oil",
-  "hair-oil-en": "/en/collections/ayurvedic-hair-oil"
+  "hair-oil-en": "/en/collections/ayurvedic-hair-oil",
+  "return-policy": "/pages/return-policy",
+  "shipping-policy": "/pages/shipping-policy",
+  "privacy-policy": "/pages/privacy-policy",
+  "terms-of-service": "/pages/terms-of-service"
 }

@@ -53,7 +53,7 @@ export default async function Store({params,searchParams}){
  const requestedPack=query.pack;
  if(cms.page.title)p.title=cms.page.title;
  if(cms.page.description)p.description=cms.page.description;
- p.pack=['product','item'].includes(p.id) && typeof requestedPack==='string' && /^(?:[1-9]|10)$/.test(requestedPack) ? Number(requestedPack) : 1;
+ p.pack=['product','item'].includes(p.id) && typeof requestedPack==='string' && /^(?:[1-9]|10)$/.test(requestedPack) ? Number(requestedPack) : (p.id==='product'&&requestedPack===undefined?3:1);
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
  const state={contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
  if(admin) state.imageUploads = Boolean(productImages());
@@ -92,7 +92,7 @@ export default async function Store({params,searchParams}){
        const size='Pack of '+offer.pack;
        return {'@type':'Product','@id':variantUrl+'#variant',url:variantUrl,name:product.name+' · '+size,
          size,sku:group+'-pack-'+offer.pack,brand:brand.product.brand,image,description,
-         offers:{...brand.product.offers,url:variantUrl,price:offer.price,availability:'https://schema.org/'+(product.stock>=offer.pack&&product.status==='Live'?'InStock':'OutOfStock')}};
+         offers:{...brand.product.offers,url:variantUrl,price:offer.price,...(offer.original>offer.price?{priceSpecification:{'@type':'UnitPriceSpecification',priceType:'https://schema.org/StrikethroughPrice',price:offer.original,priceCurrency:'INR'}}:{}),availability:'https://schema.org/'+(product.stock>=offer.pack&&product.status==='Live'?'InStock':'OutOfStock')}};
      })}));
  }
  if(p.id.endsWith('-guide'))schema.push(entity('BlogPosting',{headline:p.title,description:p.description,mainEntityOfPage:url,inLanguage:'hi-IN',publisher:{'@type':'Organization',name:'Jogi Veda','@id':organization}}));

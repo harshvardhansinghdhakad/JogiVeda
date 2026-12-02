@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 var currentView=state.view,qty=1,pendingAfterLogin=null,pendingDelivery=null,cart=[];
 try{const saved=JSON.parse(localStorage.getItem('jv_cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>typeof x==='string').slice(0,99);}catch{}
 let busy=false,pendingIntent=null;
-function queueAdd(label,n){pendingIntent={label,n,checkout:false};requireLogin(()=>addToCart(label,n),"order");}
+function queueAdd(label,n){addToCart(label,n);}
 function navigate(view){window.location.assign(state.routes[view]||'/');}
 function copyUrl(path){const url=location.origin+path;navigator.clipboard?.writeText(url).then(()=>showToast((state.admin?'URL copied: ':'URL copy ho gaya: ')+url)).catch(()=>showToast(url))||showToast(url);}
 async function api(action,body={}){
@@ -90,10 +90,11 @@ async function confirmOrder(){
   if(items.some(i=>!i.price))throw Error('Cart mein ek product abhi uplabdh nahi hai.');
   const payload={items,method,delivery:pendingDelivery};
   if(method!=='COD')await loadRazorpay();
-  const data=await api('checkout',{...payload,nonce:checkoutKey({...payload,user:state.user.id})});
+  if(!state.user)await api('start-guest');
+  const data=await api('checkout',{...payload,nonce:checkoutKey({...payload,user:state.user?.id||'guest'})});
   let doneData=data;
   if(!data.complete)doneData=await new Promise((resolve,reject)=>{
-    const checkout=new window.Razorpay({key:data.key,amount:data.amount,currency:'INR',name:'Jogi Veda',order_id:data.gateway,prefill:{name:pendingDelivery.name,email:state.user.email,contact:pendingDelivery.mob},
+    const checkout=new window.Razorpay({key:data.key,amount:data.amount,currency:'INR',name:'Jogi Veda',order_id:data.gateway,prefill:{name:pendingDelivery.name,email:state.user?.email,contact:pendingDelivery.mob},
     config:{display:{blocks:{chosen:{name:'Payment method',instruments:[{method}]}},sequence:['block.chosen'],preferences:{show_default_blocks:false}}},
     handler:async r=>{try{resolve(await api('verify',{gateway:data.gateway,payment:r.razorpay_payment_id,signature:r.razorpay_signature}));}catch(e){reject(e);}},modal:{ondismiss:()=>reject(Error('Payment pending hai. Isi order ke liye dobara koshish karein.'))}});checkout.open();
   });
@@ -108,10 +109,29 @@ async function confirmOrder(){
 function startStore(){
  document.body.classList.toggle('landing-mode',currentView.startsWith('landing-'));
  renderCart();updateSticky();updateAuthUI();renderAccount();
+ if(byId('shopSearch')){
+  const grid=document.querySelector('#view-shop .shop-grid');
+  function filterShop(){
+   const query=byId('shopSearch').value.trim().toLowerCase(),pack=Number(byId('shopPack').value),limit=byId('shopMax').value;
+   let count=0;
+   for(const card of grid.querySelectorAll('article.pcard')){
+    const link=card.querySelector('a[href^="/products/"]');
+    const id=Number(card.dataset.shopId||link?.getAttribute('href').match(/item-(\d+)/)?.[1]||1);
+    const p=link&&state.products.find(p=>p.id===id&&p.status==='Live');
+    const match=p&&[p.name,p.ingredients,p.pack].join(' ').toLowerCase().includes(query)&&p.offers.some(o=>(!pack||o.pack===pack)&&(!limit||o.price<=Number(limit)));
+    card.hidden=p?!match:Boolean(query||pack||limit);if(match)count++;
+   }
+   byId('shopMatches').textContent=query||pack||limit?(count?count+' उत्पाद मिले।':'कोई उत्पाद नहीं मिला।'):'';
+  }
+  for(const id of ['shopSearch','shopPack','shopMax'])byId(id).addEventListener('input',filterShop);
+ }
  const legacy=location.hash.slice(1).replace(/^\//,'');
  const old=Object.hasOwn(state.routes,legacy)?state.routes[legacy]:Object.values(state.routes).find(v=>v==='/'+legacy);
  if(currentView==='home'&&old&&old!=='/')location.replace(old+location.search);
- const q=new URLSearchParams(location.search);if(q.has('message')){sessionStorage.removeItem('jv_pending_intent');sessionStorage.removeItem('jv_google_return');showToast(q.get('message'));}
+ const q=new URLSearchParams(location.search);
+ if(q.get('open')==='login')handleAuthHeaderClick();
+ if(q.get('open')==='checkout'){if(cart.length)openDeliveryCheckout();else openCart();}
+ if(q.has('message')){sessionStorage.removeItem('jv_pending_intent');sessionStorage.removeItem('jv_google_return');showToast(q.get('message'));}
  bind('emailSignupForm','submit',()=>authenticate(true),'emailSignupErr');bind('emailLoginForm','submit',()=>authenticate(false),'emailLoginErr');
  bind('googleBtn','click',async()=>{
   if(!state.google)throw Error('Google login abhi band hai.');

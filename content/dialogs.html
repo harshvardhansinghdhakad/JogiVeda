@@ -25,7 +25,7 @@
     <div id="cartFoot" style="display:none;margin-top:20px">
       <p class="small">Hair Oil 1 Bottle ki price <strong>{{price1}}</strong> hai — <strong>Free Delivery</strong>, delivery <strong>7 din</strong> me. Pack of 2 {{price2}} aur Pack of 3 {{price3}} hai. Payment: Razorpay — UPI / Card / NetBanking / Wallet + COD.</p><p id="cartTotal" style="font-weight:800;color:var(--green-deep)"></p>
       <button class="btn btn-green btn-block" id="checkoutBtn">Checkout — Login + Delivery Details ke Baad Order Confirm</button>
-      <p class="small" style="margin:8px 0 0">Checkout par pehle <strong>login</strong> hoga (Google ya Email + Password), phir <strong>Delivery Details</strong> — mobile number aur address dono mandatory hain (mobile par koi OTP nahi), phir <strong>Razorpay / COD payment</strong>. Bina login aur details ke order confirm nahi hoga.</p>
+      <p class="small" style="margin:8px 0 0">Apna naam, phone aur delivery address bharein, phir checkout par bhugtan ka vikalp chunein. Guest checkout uplabdh hai.</p>
       <button class="btn btn-ghost btn-block" id="clearCart" style="margin-top:10px">Cart Khaali Karo</button>
     </div>
   </div>
@@ -48,7 +48,7 @@
       <button type="button" data-tab-btn="google" class="sel">Google</button>
       <button type="button" data-tab-btn="email">Email + Password</button>
     </div>
-    <p class="small" style="margin:0 0 4px;text-align:center">Do hi tareeke hain — <strong>Google se Continue Karo</strong> (ek click) ya <strong>Email + Password</strong>. Kharidari ke liye login zaroori hai — guest checkout nahi hai.</p>
+    <p class="small" style="margin:0 0 4px;text-align:center">Do hi tareeke hain — <strong>Google se Continue Karo</strong> (ek click) ya <strong>Email + Password</strong>. Bina account ke bhi order kar sakte hain.</p>
 
     <!-- GOOGLE TAB -->
     <div id="tab-google">
@@ -134,7 +134,7 @@
       <div class="co-steps" aria-hidden="true"><span class="done">✓ 1. Login</span><span class="done">✓ 2. Delivery Details</span><span class="done">✓ 3. Payment + Confirm</span></div>
       <div class="co-summary" id="checkoutDoneSummary"></div>
       <p class="small">Order details Mera Account → Mere Orders me milengi.</p>
-      <button class="btn btn-primary btn-block" type="button" id="checkoutDoneBtn">Thik Hai — Shop Par Wapas</button>
+      <button class="btn btn-primary btn-block" type="button" id="checkoutDoneBtn">Thik Hai — Shop Par Wapas</button> <a href="/login" class="link-btn">लॉगिन या खाता बनाएँ</a>
     </div>
   </div>
 </div>

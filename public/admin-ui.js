@@ -25,7 +25,7 @@ function renderAdmin(){
   var ot = document.getElementById("admOrdersTable"); if (ot) ot.innerHTML = ordersTableHtml(filteredOrders(), true);
   var pt = document.getElementById("admProductsTable");
   if (pt){
-    var ph = "<tr><th>Photo</th><th>Product name</th><th>Pack</th><th>Price (₹)</th><th>Stock (bottles)</th><th>Status</th></tr>";
+    var ph = "<tr><th>Photo</th><th>Product name</th><th>Pack</th><th>MRP per unit (₹)</th><th>Stock (bottles)</th><th>Status</th></tr>";
     products.forEach(function(p, idx){
       ph += '<tr><td>' + (p.img ? ('<img class="adm-thumb" src="' + esc(p.img) + '" alt="" />') : '<span class="adm-thumb-ph">No photo</span>') + '</td>' +
         '<td><input type="text" data-prod="' + idx + '" data-field="name" value="' + esc(p.name || "") + '" placeholder="Product name" /></td>' +

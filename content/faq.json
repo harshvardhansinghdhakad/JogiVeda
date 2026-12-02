@@ -9,11 +9,11 @@
   ],
   [
     "Price kya hai?",
-    "1 bottle (100 ml) {{price1}}, 2 bottles {{price2}} aur 3 bottles {{price3}}. Har pack par free delivery hai."
+    "100 ml की बोतल का MRP {{mrp1}} और बिक्री मूल्य {{salePrice1}} है। सभी पैक की बिक्री कीमतें: {{packPrices}}। डिलीवरी मुफ़्त है।"
   ],
   [
     "COD available hai?",
-    "Haan, Cash on Delivery available hai. UPI, Card aur NetBanking bhi accepted hain."
+    "Haan, Cash on Delivery available hai. Online bhugtan ke uplabdh vikalp checkout par dikhenge."
   ],
   [
     "Delivery kitne din me milegi?",
@@ -25,7 +25,7 @@
   ],
   [
     "Kitne din me result milega?",
-    "इस तैयार तेल के लिए असर की कोई तय समय-सीमा प्रकाशित नहीं है।"
+    "इस तैयार तेल के लिए असर की कोई तय समय-सीमा प्रकाशित नहीं है। चंपी के लिए बोतल पर दिए निर्देश अपनाएँ।"
   ],
   [
     "Kya isme chemical hai?",
@@ -41,7 +41,7 @@
   ],
   [
     "Return / replacement hai?",
-    "Bottle kharab ya leak mile to delivery ke 3 din ke andar return ke liye humse sampark karein. Bahari dibba khula ho sakta hai, lekin bottle ki seal salamat honi chahiye."
+    "खराब या लीक बोतल की सील सही हो, या सही पैक पूरी तरह बंद हो, तो डिलीवरी के 3 दिन के अंदर WhatsApp पर ऑर्डर नंबर और फोटो भेजकर रिटर्न या रिप्लेसमेंट माँगें।"
   ],
   [
     "Order kaise track karein?",

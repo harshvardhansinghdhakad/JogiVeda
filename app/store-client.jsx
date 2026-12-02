@@ -1,5 +1,5 @@
 'use client';
-import {priceLabel} from '../lib/pricing';
+import {priceLabel,packDetail} from '../lib/pricing';
 import {useEffect} from 'react';
 import {googleIdToken} from './google-signin';
 export default function Client({admin}){
@@ -7,6 +7,7 @@ export default function Client({admin}){
    if(window.jogiStarted)return;
    window.jogiStarted=true;
    window.jogiPriceLabel=priceLabel;
+   window.jogiPackDetail=packDetail;
    window.jogiGoogleIdToken=googleIdToken;
    async function start(){
     for(const src of ['/store.js','/shared-ui.js',...(admin?['/admin-ui.js','/admin.js','/cms.js']:['/ui.js'])]){

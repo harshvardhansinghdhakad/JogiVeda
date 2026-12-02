@@ -59,8 +59,8 @@ document.getElementById("pinCheck")?.addEventListener("click", function(){
   var v = document.getElementById("pincode").value.trim();
   var r = document.getElementById("pinResult");
   r.style.display = "block";
-  if (!/^\d{6}$/.test(v)){ r.textContent = "Sahi 6-digit pincode daalo."; return; }
-  r.innerHTML = "Pincode " + esc(v) + " — is pincode par delivery 7 din me ho jayegi. Free Delivery — koi shipping charge nahi. COD aur UPI dono available hain.";
+  if (!/^[1-9]\d{5}$/.test(v)){ r.textContent = "Sahi 6-digit pincode daalo."; return; }
+  r.innerHTML = "पिनकोड "+esc(v)+" सही प्रारूप में है। अपने क्षेत्र की डिलीवरी की पुष्टि के लिए <a href=\""+'https://wa.me/'+state.contactPhone+'?text='+encodeURIComponent('पिनकोड '+v+' पर डिलीवरी की पुष्टि करें।')+"\">WhatsApp पर पूछें</a>।";
 });
 /* Gallery */
 document.getElementById("thumbs")?.addEventListener("click", function(e){
@@ -80,10 +80,10 @@ document.addEventListener('change', function(e){
   const product=state.products.find(p=>p.id===Number(picker.dataset.packProduct));
   const offer=product.offers.find(o=>o.pack===Number(e.target.value));
   const price=window.jogiPriceLabel(offer,true);
-  picker.querySelector('output').innerHTML=price;
+  picker.querySelector('output').innerHTML=price+'<br><small>'+esc(window.jogiPackDetail(offer,product.offers))+'</small>';
   if(currentView==='product'||currentView==='item'){
     const url=new URL(window.location.href);
-    if(offer.pack===1)url.searchParams.delete('pack'); else url.searchParams.set('pack',String(offer.pack));
+    url.searchParams.set('pack',String(offer.pack));
     window.history.replaceState(window.history.state,'',url);
   }
   if(picker.closest('#buyBox')){
@@ -173,27 +173,20 @@ function openAuth(tab){
   document.getElementById("authModal").setAttribute("aria-hidden","false");
   switchAuthTab(want);
   var pm = document.getElementById("authPendingMsg");
-  if (pendingAfterLogin){ pm.style.display="block"; pm.textContent="Kharidari ke liye pehle login / signup karo — guest checkout nahi hai. Login hote hi Delivery Details wala step apne aap khulega (mobile number + address wahan mandatory hai, bina OTP ke). Login sirf Google ya Email se hoga."; }
-  else pm.style.display="none";
+  pm.style.display="none";
 }
 function closeAuth(){ document.getElementById("authModal").classList.remove("open"); document.getElementById("authModal").setAttribute("aria-hidden","true"); }
-function requireLogin(fn, kind){
-  if (getUser()){ fn(); return; }
-  pendingAfterLogin = fn;
-  openAuth("google");
-  showToast("Pehle login / signup karo (Google ya Email) — guest checkout nahi hai. Login ke baad Delivery Details khulega, jahan mobile number + address mandatory hai (bina OTP ke).");
-}
+
 function handleAuthHeaderClick(){ if (getUser()) navigate("account"); else openAuth("google"); }
 /* ---------- CHECKOUT ---------- */
-function buyNowFlow(label, n){ pendingIntent={label,n:n||1,checkout:true}; requireLogin(function(){ if(addToCart(label, n || 1))openDeliveryCheckout(); }, "order"); }
+function buyNowFlow(label,n){if(addToCart(label,n||1))openDeliveryCheckout();}
 function proceedToCheckout(){
   if (!cart.length){ showToast("Cart khaali hai — pehle product cart me daalo."); return; }
-  pendingIntent={checkout:true}; requireLogin(function(){ openDeliveryCheckout(); }, "checkout");
+  openDeliveryCheckout();
 }
 function openDeliveryCheckout(){
   if(cartUnits()>10){showToast("Ek order mein adhiktam 10 units le sakte hain.");openCart();return;}
-  var u = getUser();
-  if (!u){ openAuth("google"); return; }
+  var u = getUser()||{};
   if (!cart.length){ showToast("Cart khaali hai — pehle product cart me daalo."); return; }
   closeCart();
   document.getElementById("checkoutFormWrap").style.display = "block";
@@ -354,7 +347,6 @@ function renderAddresses(){
     e.preventDefault(); hideErr("coErr");
     var errs = deliveryErrors();
     if (errs.length){ showErr("coErr", "Payment par nahi ja sakte — ye sudharo: " + errs.join(" • ")); validateDelivery(); return; }
-    var u = getUser(); if (!u){ closeDeliveryCheckout(); openAuth("google"); return; }
     pendingDelivery = { name: document.getElementById("coName").value.trim(), mob: cleanMobile(document.getElementById("coMobile").value), addr: document.getElementById("coAddress").value.trim(), pin: document.getElementById("coPin").value.trim(), city: document.getElementById("coCity").value.trim() };
     renderPayMethods();
     document.getElementById("checkoutFormWrap").style.display = "none";

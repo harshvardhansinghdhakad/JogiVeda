@@ -44,11 +44,54 @@ function startCms(){
   });
   sec.append(button(group==='images'?'Add image':'Add question',()=>{items.push(group==='images'?{url:'',alt:''}:{question:'',answer:'',product:false});redraw();}));
  }
+ function fieldLabel(k){
+  return names[k]||(current.labels?.[k]||k)+' '+k.replace('text','');
+ }
+ function reviewText(field,value){
+  if(value===null)return 'No entry';
+  if(field==='images')return value.url+'\nAlternative text: '+value.alt;
+  if(field==='questions')return value.question+'\n'+value.answer+'\nOn the product page: '+(value.product?'Yes':'No');
+  return value||'Use the default';
+ }
+ const review=byId('cmsReview');
+ function reviewDraft(){
+  if(busy||dirty||!current?.hasDraft)return;
+  const comparison=byId('cmsComparison');
+  comparison.replaceChildren();
+  byId('cmsReviewPage').textContent=page.selectedOptions[0].textContent+' · '+current.url;
+  for(const change of current.changes){
+   const section=document.createElement('section'),heading=document.createElement('h3');
+   heading.textContent=change.position?(change.field==='images'?'Image ':'FAQ ')+change.position:fieldLabel(change.field);
+   section.append(heading);
+   const columns=document.createElement('dl');
+   for(const [label,value] of [['Live now',change.before],['Saved draft',change.after]]){
+    const column=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');
+    term.textContent=label;detail.textContent=reviewText(change.field,value);
+    column.append(term,detail);columns.append(column);
+   }
+   section.append(columns);comparison.append(section);
+  }
+  if(current.priceReference){
+   const prices=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ul');
+   summary.textContent='Current pack prices · '+current.priceReference.name;
+   for(const offer of current.priceReference.offers){
+    const item=document.createElement('li');item.textContent='Pack of '+offer.pack+' — ₹'+offer.price;list.append(item);
+   }
+   prices.append(summary,list);comparison.append(prices);
+  }
+  const editorial=key.startsWith('/') && current.changes.some(c=>c.field!=='shareImage');
+  byId('cmsReviewNote').textContent=editorial?'Check that the title matches the page and that any product claims and prices are accurate.':'';
+  byId('cmsConfirmPublish').disabled=!current.changes.length;
+  if(!current.changes.length)byId('cmsReviewNote').textContent='This draft already matches the live content.';
+  review.showModal();byId('cmsReviewTitle').focus();
+ }
+ byId('cmsReviewBack').onclick=()=>review.close();
+ byId('cmsConfirmPublish').onclick=()=>{review.close();save('publish');};
  function draw(){
   fields.replaceChildren();
   for(const [k,v] of Object.entries(current.values)){
    if(Array.isArray(v)){drawList(k,v);continue;}
-   const label=names[k]||(current.labels?.[k]||k)+' '+k.replace('text','');
+   const label=fieldLabel(k);
    field(fields,label,v,value=>current.values[k]=value,k==='shareImage'?'image':k==='description'||k.startsWith('text')?'long':'text');
   }
  }
@@ -65,13 +108,14 @@ function startCms(){
   busy=true;controls();
   try{
    current=await cmsRequest('',{key,version:current.version,operation,...(operation==='draft'?{values:current.values}:{})});
-   dirty=false;draw();status.textContent={draft:'Draft saved.',publish:'Changes published.',restore:'Previous version restored.'}[operation];
+   dirty=false;draw();status.textContent={draft:current.hasDraft?'Draft saved.':'The content matches the live version. There are no changes to publish.',publish:'Changes published.',restore:'Previous version restored.'}[operation];
    if(operation!=='draft'&&current.values.title){const item=index.find(p=>p.key===key);if(item)item.title=current.values.title;}
   }catch(error){status.textContent=error.message;showToast(error.message);}
   finally{busy=false;controls();}
  }
  page.onchange=()=>{if(dirty&&!confirm('Discard unsaved changes and open another page?')){page.value=key;return;}openPage(page.value);};
- for(const [id,op] of [['cmsSave','draft'],['cmsPublish','publish'],['cmsRestore','restore']])byId(id).onclick=()=>save(op);
+ byId('cmsPublish').onclick=reviewDraft;
+ for(const [id,op] of [['cmsSave','draft'],['cmsRestore','restore']])byId(id).onclick=()=>save(op);
  async function media(more=false){
   if(mediaPending||(!more&&mediaLoaded))return;
   mediaPending=true;
