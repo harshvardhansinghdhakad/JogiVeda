@@ -8,7 +8,7 @@ import {
  ownerCredentials, origin, check, hash, same, password, settings, saveSetting, productReviews, publishProductReview, unpublishProductReview, catalog, paymentKeys,
  statuses, rate, userInfo, listOrders, delivery, saveAddress, reserve, markPaid,
  findEmailUser, createEmailUser, addReset, resetPassword, removeAddress, orderByGateway,
- saveDiscounts, saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
+ saveListingGallery, saveDiscounts, saveOrderGateway, updateOrderStatus, addProduct, productById, updateProductField
 } from '../../../../lib/store';
 import { identity,login,logout } from '../../../../lib/http';
 import { verifyGoogleIdentity } from '../../../../lib/firebase-google';
@@ -193,6 +193,7 @@ async function run(action,b,req){
     await saveSetting('productGuide:'+id, guide);
     break;
   }
+  case 'listing-gallery':await saveListingGallery(Number(b.id),b.version,b.photos);break;
   case 'discounts': await saveDiscounts(Number(b.id),b.defaultBps,b.overrides);break;
   case 'add-product':await addProduct();break;
   case 'product':{

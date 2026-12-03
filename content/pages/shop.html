@@ -10,38 +10,23 @@
       <!-- Product grid -->
       <div class="shop-grid">
         <article class="pcard" data-shop-id="1">
-          <div class="pcard-media" data-pcard-carousel>
-            <div class="pcard-track">
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/988ac77651637a75.webp" alt="Jogi Veda Hair Oil bottle with botanical illustrations — 18-herb blend" loading="lazy" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/26156a3994542ff6.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — white bottle with dark green and gold label" loading="lazy" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/b63c51777809436f.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — second angle, real photo" loading="lazy" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/8a5efd62315bfc5a.webp" alt="जोगी वेदा की बोतल और ब्रांड का मुद्रित उत्पाद पोस्टर" loading="lazy" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml#ingredients"><img src="/media/hair-oil-18-herbs-bottle-hi.webp" alt="बोतल के चारों ओर 18 जड़ी-बूटियों के नाम और चित्र" width="1152" height="1584" loading="lazy"></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/hair-oil-18-herbs-hi.webp" alt="जोगी वेदा हेयर ऑयल की सभी 18 जड़ी-बूटियों के नाम और चित्र" loading="lazy" width="1024" height="2004" /></a>
-            </div>
-            <div class="pcard-dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span><span></span></div>
-          </div>
+          {{oilGallery}}
           <div class="pcard-body">
             <span class="shop-category">Hair care · 100 ml</span>
             <h3><a href="/products/jogi-veda-natural-hair-oil-100ml">Jogi Veda Natural Hair Oil — 100 ml</a></h3>
             <p class="p-detail">An 18-herb oil for a scalp massage before washing.</p>
             <p class="pcard-price"><strong id="shopPrice1">{{salePrice1}}</strong> <del>{{mrp1}}</del></p>
-            <div class="pcard-actions"><a href="/products/jogi-veda-natural-hair-oil-100ml" class="btn btn-green">View hair oil</a><button class="btn btn-ghost" data-addcart="1 Bottle — 100 ml">Add to cart</button><button class="btn btn-ghost" data-buynow="1 Bottle — 100 ml">Buy now</button></div>
+            {{oilActions}}
           </div>
         </article>
 
         <article class="pcard" data-filter-card lang="en-IN">
-          <div class="pcard-media" data-pcard-carousel role="region" aria-label="Hard Water Shower Filter photos">
-            <div class="pcard-track">{{filterPhotos}}</div>
-            <button class="pcard-prev" type="button" aria-label="Previous filter photo">&#8249;</button>
-            <button class="pcard-next" type="button" aria-label="Next filter photo">&#8250;</button>
-            <div class="pcard-dots" aria-hidden="true">{{filterDots}}</div>
-          </div>
+          {{filterGallery}}
           <div class="pcard-body"><span class="shop-category">Bath care · New launch</span>
             <h3><a href="/products/20-stage-shower-tap-filter">{{filterName}}</a></h3>
             <p class="p-detail">A replaceable 20-stage cartridge for your shower or threaded tap. Fitting kit included.</p>
-            <p class="pcard-price"><small>From</small> <strong>₹999</strong></p>
-            <div class="pcard-actions"><a class="btn btn-green" href="/products/20-stage-shower-tap-filter">View filter &amp; packs</a></div>
+            <label class="pcard-price">Pack <select data-filter-pack>{{filterPackOptions}}</select></label>
+            {{filterActions}}
           </div>
         </article>
         {{moreShopCards}}

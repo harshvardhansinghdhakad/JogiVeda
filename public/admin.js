@@ -53,9 +53,21 @@ function refreshAdmin(){
  const table=byId('admProductsTable');
  const rows=Array.from(table.rows);if(rows.length)rows[0].insertAdjacentHTML('beforeend','<th>Image URL / Ingredients</th>');
  rows.slice(1).forEach((row,i)=>{const p=state.products[i];row.insertAdjacentHTML('beforeend','<td><input type="text" aria-label="Image URL" placeholder="https://…" data-prod="'+i+'" data-field="img" value="'+esc(p.img||'')+'"><textarea aria-label="Ingredients" data-prod="'+i+'" data-field="ingredients">'+esc(p.ingredients||'')+'</textarea></td>');});
+ rows.slice(1).forEach((row, index) => {
+  const product = state.products[index];
+  const form = document.createElement('form');
+  form.dataset.galleryId = product.id;
+  form.dataset.version = product.galleryVersion;
+  form.innerHTML = '<label>Additional listing photos <textarea name="photos" rows="3" placeholder="One image link per line"></textarea></label>'+
+    '<small>The cover appears first. Add media library links in display order.</small>'+
+    (state.imageUploads ? '<label>Upload gallery photos <input type="file" name="files" accept="image/jpeg,image/png,image/webp" multiple></label>' : '')+
+    '<button type="submit" class="btn btn-ghost btn-sm">Save listing photos</button><p role="status"></p>';
+  form.elements.photos.value = product.gallery.join('\n');
+  row.lastElementChild.append(form);
+ });
  if(state.imageUploads) rows.slice(1).forEach((row, index) => {
   const label = document.createElement('label');
-  label.textContent = 'Photo upload (JPG, PNG, WebP · 5 MB)';
+  label.textContent = 'Cover photo upload (JPG, PNG, WebP · 5 MB)';
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/jpeg,image/png,image/webp';
@@ -175,6 +187,36 @@ function startAdmin(){
  let mode=state.settings.razorpay.mode;
  for(const button of document.querySelectorAll('[data-adm-tab]'))button.addEventListener('click',()=>switchAdminTab(button.dataset.admTab));
  document.addEventListener('click',e=>{const row=e.target.closest('tr.adm-row');if(!row||e.target.closest('select'))return;const detail=row.nextElementSibling;detail.style.display=detail.style.display==='table-row'?'none':'table-row';});
+ byId('admProductsTable').addEventListener('submit',async event=>{
+  const form=event.target.closest('[data-gallery-id]');
+  if(!form)return;
+  event.preventDefault();
+  const save=form.querySelector('button'), status=form.querySelector('[role="status"]');
+  if(save.disabled)return;
+  save.disabled=true;
+  const picker=form.elements.files, field=form.elements.photos;
+  field.readOnly=true;
+  if(picker)picker.disabled=true;
+  try {
+   const urls=field.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+   for(const file of Array.from(picker?.files || [])){
+    status.textContent='Uploading '+file.name+'…';
+    const response=await fetch('/api/product-images/library',{method:'POST',body:file});
+    if(!response.ok)throw Error('Could not upload '+file.name+'. Choose a JPG, PNG or WebP up to 5 MB.');
+    const {url}=await response.json();
+    if(!urls.includes(url))urls.push(url);
+   }
+   field.value=urls.join('\n');
+   if(picker)picker.value='';
+   const result=await api('listing-gallery',{id:Number(form.dataset.galleryId),version:Number(form.dataset.version),photos:urls});
+   const updated=result.products.find(product=>product.id===Number(form.dataset.galleryId));
+   state.products=result.products;
+   form.dataset.version=updated.galleryVersion;
+   field.value=updated.gallery.join('\n');
+   status.textContent='Listing photos saved.';
+  }catch(error){status.textContent=error.message;}
+  finally{save.disabled=false;field.readOnly=false;if(picker)picker.disabled=false;}
+ });
  document.addEventListener('change',async e=>{
   const el=e.target;
   try{

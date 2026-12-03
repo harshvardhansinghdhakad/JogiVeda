@@ -120,3 +120,41 @@ test('filter lead precedes payment, survives a retry and settles once for the se
   assert.deepEqual(jobs().map(j=>j.kind),['confirmation','purchase']);
   assert.equal((await listOrders(uid)).find(o=>o.id===lead.orderId).payment,'Razorpay Paid');
 });
+
+test('prepaid carts combine filter variants with catalogue items at the selected prices',async t=>{
+ const uid=Number(db().prepare('INSERT INTO users(email,name) VALUES(?,?)').run('filter-cart@example.test','Buyer').lastInsertRowid);
+ const keys=['RAZORPAY_KEY_ID','RAZORPAY_TEST_SECRET','RAZORPAY_ENVIRONMENT'];
+ const previous=keys.map(k=>process.env[k]);
+ t.after(()=>keys.forEach((k,i)=>{if(previous[i]===undefined)delete process.env[k];else process.env[k]=previous[i];}));
+ process.env.RAZORPAY_KEY_ID='rzp_test_fixture';
+ process.env.RAZORPAY_TEST_SECRET='fixture';
+ delete process.env.RAZORPAY_ENVIRONMENT;
+ const family={id:'shower-filter',pack:'family',qty:1,price:1799};
+ const order={method:'upi',delivery:{name:'Buyer',addr:'Example lane',city:'Indore',pin:'452010',mob:'9876501234'},
+   items:[family,{id:1,pack:1,qty:1,price:499}]};
+ const stock=(await catalog())[0].stock;
+ const checkout={...order,nonce:'mixed-filter-cart-order-1'};
+ assert.equal((await reserve(uid,checkout)).amount,2298);
+ assert.equal((await reserve(uid,checkout)).amount,2298);
+ assert.equal((await catalog())[0].stock,stock-1);
+ const filterOnly={...order,nonce:'filter-only-cart-order-2',items:[{...family,pack:'starter',price:999}]};
+ assert.equal((await reserve(uid,filterOnly)).amount,999);
+ await assert.rejects(reserve(uid,{...order,nonce:'mixed-filter-cod-invalid',method:'COD'}),/prepaid/);
+ await assert.rejects(reserve(uid,{...order,nonce:'wrong-filter-price-order',items:[{...family,price:1}]}),/price/);
+ await assert.rejects(reserve(uid,{...order,nonce:'invalid-filter-pack-order',items:[{...family,pack:'wrong'}]}),/valid/);
+ await assert.rejects(reserve(uid,{...order,nonce:'filter-order-unit-limit',items:[{...family,qty:6}]}),/10 units/);
+});
+
+test('new admin listing galleries keep photo order and reject stale edits',async()=>{
+ const {addProduct,saveListingGallery}=await import('../lib/store.js');
+ await addProduct();
+ const product=(await catalog()).at(-1);
+ assert.deepEqual(product.gallery,[]);
+ await saveListingGallery(product.id,0,['/media/side.webp','/media/back.webp','/media/side.webp']);
+ const saved=(await catalog()).at(-1);
+ assert.equal(saved.galleryVersion,1);
+ assert.deepEqual(saved.gallery,['/media/side.webp','/media/back.webp']);
+ await assert.rejects(saveListingGallery(product.id,0,[]),/editor/);
+ await saveListingGallery(product.id,1,[]);
+ assert.deepEqual((await catalog()).at(-1).gallery,[]);
+});

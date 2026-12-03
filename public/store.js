@@ -24,7 +24,12 @@ function bind(id,type,fn,errorId){
   finally{if(btn?.isConnected)btn.disabled=false;}
  });
 }
+function filterOffer(label){
+ return label.startsWith('filter:') ? state.filterPacks.find(p=>p.id===label.slice(7)) : null;
+}
 function packSize(label){
+ const offer=filterOffer(label);
+ if(offer)return offer.units;
  const match=label.match(/:pack-(\d+)$|^Pack of (\d+)\b/);
  return match ? Number(match[1]||match[2]) : 1;
 }
@@ -32,6 +37,13 @@ function cartUnits(){ return cart.reduce((total,label)=>total+packSize(label),0)
 function cartRows(){
  const rows=new Map();
  for(const label of cart){
+  if(label.startsWith('filter:')){
+   const pack=filterOffer(label), existing=rows.get(label);
+   if(existing){existing.qty++;continue;}
+   rows.set(label,{id:'shower-filter',pack:pack?.id,qty:1,price:pack?.price,offer:pack,
+     label:state.filterName+' — '+(pack?.name||'Unavailable pack'),cartLabel:label});
+   continue;
+  }
   const item=label.match(/^item-(\d+)/);
   const id=item?Number(item[1]):1, pack=packSize(label), key=id+'-'+pack;
   const existing=rows.get(key);
@@ -43,7 +55,7 @@ function cartRows(){
  }
  return [...rows.values()];
 }
-function cartTotal(){return cartRows().reduce((sum,row)=>sum+row.price*row.qty,0);}
+function cartTotal(){return cartRows().reduce((sum,row)=>sum+(row.price||0)*row.qty,0);}
 function cartSummaryHtml(){
  return '<strong>Aapka Order</strong><br>'+cartRows().map(r=>esc(r.label)+' × '+r.qty+' — '+(r.price?window.jogiPriceLabel(r.offer,true)+' × '+r.qty+' = ₹'+r.price*r.qty:'Abhi uplabdh nahi hai')).join('<br>')+'<br><strong>Total: ₹'+cartTotal()+'</strong> • Free Delivery • 7 din me delivery';
 }
@@ -52,13 +64,14 @@ function renderCart(){
  const count=byId('cartCount');if(count){count.textContent=cart.length;count.style.display=cart.length?'flex':'none';}
  byId('cartEmpty').style.display=cart.length?'none':'block';byId('cartFoot').style.display=cart.length?'block':'none';
  byId('cartItems').innerHTML=cartRows().map(r=>'<div class="card" style="padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span><strong>'+esc(state.products.find(p=>p.id===r.id)?.name||r.label)+'</strong><br>'+esc(r.label)+'<br><span class="small">'+(r.price?window.jogiPriceLabel(r.offer,true)+' × '+r.qty+' = ₹'+r.price*r.qty:'Abhi uplabdh nahi hai')+'</span></span><button type="button" class="btn btn-ghost btn-sm" data-remove-pack="'+esc(r.cartLabel)+'" aria-label="Remove one pack">−1</button></div>').join('');
+ byId('cartPaymentNote').textContent=cart.some(label=>label.startsWith('filter:'))?'Orders containing a shower filter are prepaid.':'';
  const unavailable=cartRows().some(row=>!row.price);
  byId('checkoutBtn').disabled=unavailable||cartUnits()>10;
  byId('cartTotal').textContent=!cart.length?'':cartUnits()>10?'Ek order mein adhiktam 10 units. Cart se kuch packs hataayein.':unavailable?'Cart mein ek product abhi uplabdh nahi hai.':'Total: ₹'+cartTotal()+' • Free Delivery • Delivery 7 din me';
 }
 function addToCart(label,n=1){
  if(cartUnits()+packSize(label)*n>10){showToast('Ek order mein adhiktam 10 units le sakte hain.');return false;}
- for(let i=0;i<n;i++)cart.push(label);renderCart();showToast('Pack of '+packSize(label)+' cart mein joda gaya.');return true;
+ for(let i=0;i<n;i++)cart.push(label);renderCart();showToast(filterOffer(label)?filterOffer(label).name+' added to cart.':'Pack of '+packSize(label)+' cart mein joda gaya.');return true;
 }
 async function doLogout(){await api('logout');navigate('home');}
 async function authenticate(signup){
@@ -111,6 +124,12 @@ function startStore(){
  renderCart();updateSticky();updateAuthUI();renderAccount();
  if(byId('shopSearch')){
   const grid=document.querySelector('#view-shop .shop-grid');
+  grid.querySelector('[data-filter-pack]')?.addEventListener('change',event=>{
+   const card=event.target.closest('[data-filter-card]');
+   const label='filter:'+event.target.value;
+   card.querySelector('[data-addcart]').dataset.addcart=label;
+   card.querySelector('[data-buynow]').dataset.buynow=label;
+  });
   function filterShop(){
    const query=byId('shopSearch').value.trim().toLowerCase(),pack=Number(byId('shopPack').value),limit=byId('shopMax').value;
    let count=0;

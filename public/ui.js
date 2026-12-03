@@ -218,7 +218,7 @@ function deliveryErrors(){
   var pin = document.getElementById("coPin").value.trim();
   var city = document.getElementById("coCity").value.trim();
   if (!name) errs.push("Full Name likho");
-  if (s.mobileMandatory){
+  if (s.mobileMandatory || cart.some(label=>label.startsWith('filter:'))){
     if (!mob || !mob.trim()) errs.push("Mobile Number MANDATORY hai — khaali nahi chalega");
     else if (!isValidMobile(mob)) errs.push("Mobile Number sahi 10-digit Indian number hona chahiye (6/7/8/9 se shuru, +91 ke baad)");
   } else if (mob && mob.trim() && !isValidMobile(mob)) errs.push("Mobile Number sahi 10-digit ka hona chahiye");
@@ -245,7 +245,7 @@ function renderPayMethods(){
   if (m.card) opts.push({v:"Razorpay (Card)", n:"Card — Razorpay", d:"Credit / Debit card se payment"});
   if (m.netbanking) opts.push({v:"Razorpay (NetBanking)", n:"NetBanking — Razorpay", d:"Bank account se seedha payment"});
   if (m.wallet) opts.push({v:"Razorpay (Wallet)", n:"Wallet — Razorpay", d:"Paytm / Mobikwik jaise wallets"});
-  if (s.cod && m.cod) opts.push({v:"COD", n:"Cash on Delivery (COD)", d:"Paisa delivery ke time — cash ya UPI"});
+  if (s.cod && m.cod && !cart.some(label=>label.startsWith('filter:'))) opts.push({v:"COD", n:"Cash on Delivery (COD)", d:"Paisa delivery ke time — cash ya UPI"});
   var box = document.getElementById("payMethods");
   if (!opts.length){ box.innerHTML = '<p class="small">Abhi koi payment method ON nahi hai — Admin → Payments me method ON karo.</p>'; }
   else {

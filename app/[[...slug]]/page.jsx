@@ -60,7 +60,7 @@ export default async function Store({params,searchParams}){
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
  const isFilter=['shower-filter','filter-receipt'].includes(p.id);
  const announcement=isFilter||p.id==='shop'?'New Launch — '+filterName+' | From ₹'+filterPacks[0].price+' | Free Delivery':undefined;
- const state={...(isFilter?{supportMessage:filterFitMessage}:{}),...(p.id==='shop'?{filterPacks}:{}),contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
+ const state={...(isFilter?{supportMessage:filterFitMessage}:{}),filterPacks,filterName,contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
  if(admin) state.imageUploads = Boolean(productImages());
  if(p.id==='item') p.product.reviews=await productReviews(p.product.id);
  let body=p.id==='category'?categoryBody(p):p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id,cms);
