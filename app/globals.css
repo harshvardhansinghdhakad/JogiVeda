@@ -442,3 +442,6 @@ nav.main a[data-nav]{text-align:center}
 #view-shop .pcard-actions{margin:.25rem 0 0;gap:.5rem}
 #view-shop .pcard-actions .btn{flex:0 1 auto;min-height:44px;padding:.5rem 1rem}
 @media(max-width:620px){#view-shop .shop-tools{display:grid;grid-template-columns:1fr 1fr}#view-shop .shop-tools label:first-child{grid-column:1/-1}}
+
+.pcard-prev,.pcard-next{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--cream-card);color:var(--green-deep);font:1.75rem/1 Georgia,serif;cursor:pointer}
+.pcard-prev{left:.6rem}.pcard-next{right:.6rem}

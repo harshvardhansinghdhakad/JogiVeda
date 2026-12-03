@@ -31,10 +31,15 @@
         </article>
 
         <article class="pcard" data-filter-card lang="en-IN">
-          <a class="pcard-media" href="/products/20-stage-shower-tap-filter"><img src="/media/shower-filter/tap.webp" width="756" height="800" alt="Chrome shower filter attached to a threaded tap, showing the cartridge inside"/></a>
+          <div class="pcard-media" data-pcard-carousel role="region" aria-label="Hard Water Shower Filter photos">
+            <div class="pcard-track">{{filterPhotos}}</div>
+            <button class="pcard-prev" type="button" aria-label="Previous filter photo">&#8249;</button>
+            <button class="pcard-next" type="button" aria-label="Next filter photo">&#8250;</button>
+            <div class="pcard-dots" aria-hidden="true">{{filterDots}}</div>
+          </div>
           <div class="pcard-body"><span class="shop-category">Bath care · New launch</span>
-            <h3><a href="/products/20-stage-shower-tap-filter">20-Stage Shower &amp; Tap Filter</a></h3>
-            <p class="p-detail">A replaceable cartridge for your shower or threaded tap. Fitting kit included.</p>
+            <h3><a href="/products/20-stage-shower-tap-filter">{{filterName}}</a></h3>
+            <p class="p-detail">A replaceable 20-stage cartridge for your shower or threaded tap. Fitting kit included.</p>
             <p class="pcard-price"><small>From</small> <strong>₹999</strong></p>
             <div class="pcard-actions"><a class="btn btn-green" href="/products/20-stage-shower-tap-filter">View filter &amp; packs</a></div>
           </div>

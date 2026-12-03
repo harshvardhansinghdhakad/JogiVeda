@@ -112,8 +112,10 @@ window.addEventListener("resize", updateSticky);
     }
     function goTo(i){
       setDots(((i % slides.length) + slides.length) % slides.length);
-      track.scrollTo({left: idx * track.clientWidth, behavior: "smooth"});
+      track.scrollTo({left: idx * track.clientWidth, behavior: reduceMotion ? "instant" : "smooth"});
     }
+    media.querySelector(".pcard-prev")?.addEventListener("click", function(){ goTo(idx - 1); });
+    media.querySelector(".pcard-next")?.addEventListener("click", function(){ goTo(idx + 1); });
     track.addEventListener("scroll", function(){
       if (track.clientWidth > 0) setDots(Math.round(track.scrollLeft / track.clientWidth));
     }, {passive: true});
@@ -125,7 +127,7 @@ window.addEventListener("resize", updateSticky);
     media.addEventListener("touchend", function(){ resumeTimer = setTimeout(function(){ paused = false; }, 2500); }, {passive: true});
     if (!reduceMotion){
       setInterval(function(){
-        if (paused) return;
+        if (paused || !track.clientWidth || media.contains(document.activeElement)) return;
         var view = media.closest(".view");
         if (view && !view.classList.contains("active")) return;
         goTo(idx + 1);

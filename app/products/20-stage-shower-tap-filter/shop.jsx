@@ -1,16 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {filterMedia,filterName,filterPacks,filterPath} from '../../../lib/shower-filter';
+import {filterMedia,filterName,filterPacks,filterPath,filterSlides as slides} from '../../../lib/shower-filter';
 
-const slides=[
-  ['tap','Tap installation','Cutaway illustration of the filter fitted to a threaded tap'],
-  ['video','Product video','Short video of the filter housing and cartridge'],
-  ['cutaway','Filter layers','Cutaway view of the cartridge and filter media'],
-  ['counter','Filter and cartridge','Chrome housing, white cartridge and original packaging'],
-  ['kit','In the box','Filter, washer, thread tape and box'],
-  ['chrome','Chrome finish','Close-up of the chrome filter body in hand'],
-  ['cartridge','Replaceable cartridge','Open housing with the removable cartridge inside']
-];
 async function api(action,data={}){
   const r=await fetch('/api/store/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const body=await r.json();if(!r.ok)throw Error(body.error||'Please try again.');return body;
@@ -94,7 +85,7 @@ export default function FilterShop({pixel}){
       <div className="filter-gallery"><div className="gallery-main filter-gallery-track" ref={track} onScroll={e=>setSlide(Math.round(e.currentTarget.scrollLeft/e.currentTarget.clientWidth))}>
         {slides.map(([key,title,alt],i)=><figure key={key}>{key==='video'&&slide===i?<video src={filterMedia+'demo.mp4'} poster={filterMedia+'video.webp'} preload="metadata" controls autoPlay muted playsInline aria-label={alt}/>:<img src={filterMedia+key+'.webp'} alt={alt} width="640" height="640" loading={i?'lazy':'eager'} fetchPriority={i?'auto':'high'}/>}</figure>)}
       </div><div className="thumbs filter-thumbs" aria-label="Product gallery">{slides.map(([key,title],i)=><button key={key} type="button" className={i===slide?'active':''} aria-label={title} aria-pressed={i===slide} onClick={()=>move(i)}><img src={filterMedia+key+'.webp'} alt="" width="52" height="52"/>{key==='video'&&<b aria-hidden="true">▶</b>}</button>)}</div><p className="small" aria-live="polite">{slides[slide]?.[1]}</p></div>
-      <div className="filter-buy"><p className="small"><a href="/collections/all">Shop</a> / Bath care</p><h1>20-Stage Shower &amp; Tap Filter</h1><p>Fit the chrome housing between your shower arm and shower head, or attach it to a compatible threaded tap. The replaceable cartridge filters your bathing water as it flows.</p>
+      <div className="filter-buy"><p className="small"><a href="/collections/all">Shop</a> / Bath care</p><h1>{filterName}</h1><p>Fit the chrome housing between your shower arm and shower head, or attach it to a compatible threaded tap. The replaceable 20-stage cartridge filters your bathing water as it flows.</p>
       <fieldset id="packs"><legend>Choose your prepaid pack</legend>{filterPacks.map(option=><label className="filter-option" key={option.id}><input type="radio" name="pack" checked={choice===option.id} onChange={()=>setChoice(option.id)}/><span><strong>{option.name}</strong><small>{option.contents}</small></span><span className="filter-price">₹{option.price.toLocaleString('en-IN')}<del>₹{option.mrp.toLocaleString('en-IN')}</del></span></label>)}</fieldset>
       <button className="btn btn-green btn-block" onClick={openForm}>Order Now · Pay via UPI / Card</button><p className="small">Free delivery · 7-day replacement · Secure Razorpay checkout</p></div>
     </div>
