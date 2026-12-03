@@ -1,63 +1,49 @@
 <div class="view active" id="view-shop">
   <section style="padding-top:32px">
     <div class="wrap">
-      <h1>जोगी वेदा की दुकान</h1>
-      <p>अपने लिए उत्पाद चुनें। उसके पेज पर सामग्री, इस्तेमाल की विधि और हर पैक की कीमत साथ मिलेंगी।</p>
+      <h1>Shop Jogi Veda</h1>
+      <p>Explore our herbal hair oil and shower filter. Choose a product to compare packs and see how to use it.</p>
 
-      <div class="shop-tools" aria-label="उत्पाद खोजें"><label>उत्पाद खोजें <input id="shopSearch" type="search" placeholder="नाम या सामग्री"></label><label>पैक <select id="shopPack"><option value="">सभी पैक</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label><label>अधिकतम कीमत ₹ <input id="shopMax" type="number" min="0" placeholder="कोई सीमा नहीं"></label></div><p id="shopMatches" class="small" aria-live="polite"></p>
-      <p class="small">उपलब्ध उत्पाद नीचे देखें।</p>
+      <div class="shop-tools" aria-label="Search products"><label>Search products <input id="shopSearch" type="search" placeholder="Name or ingredient"></label><label>Pack <select id="shopPack"><option value="">All packs</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label><label>Price limit (₹) <input id="shopMax" type="number" min="0" placeholder="Any price"></label></div><p id="shopMatches" class="small" aria-live="polite"></p>
+
 
       <!-- Product grid -->
       <div class="shop-grid">
-        <article class="pcard">
+        <article class="pcard" data-shop-id="1">
           <div class="pcard-media" data-pcard-carousel>
             <div class="pcard-track">
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img class="bottle-img" src="/media/988ac77651637a75.webp" alt="Jogi Veda Hair Oil bottle with botanical illustrations — 18-herb blend" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img class="bottle-img" src="/media/26156a3994542ff6.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — white bottle with dark green and gold label" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img class="bottle-img" src="/media/b63c51777809436f.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — second angle, real photo" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img class="bottle-img" src="/media/8a5efd62315bfc5a.webp" alt="जोगी वेदा की बोतल और ब्रांड का मुद्रित उत्पाद पोस्टर" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#F5ECD7;padding:8px" /></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml#ingredients"><img class="bottle-img" src="/media/hair-oil-18-herbs-bottle-hi.webp" alt="बोतल के चारों ओर 18 जड़ी-बूटियों के नाम और चित्र" width="1152" height="1584" loading="lazy"></a>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img class="bottle-img" src="/media/hair-oil-18-herbs-hi.webp" alt="जोगी वेदा हेयर ऑयल की सभी 18 जड़ी-बूटियों के नाम और चित्र" loading="lazy" width="1024" height="2004" style="width:100%;height:auto;object-fit:contain" /></a>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/988ac77651637a75.webp" alt="Jogi Veda Hair Oil bottle with botanical illustrations — 18-herb blend" loading="lazy" /></a>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/26156a3994542ff6.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — white bottle with dark green and gold label" loading="lazy" /></a>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/b63c51777809436f.webp" alt="Jogi Veda Natural Hair Oil 100 ml bottle — second angle, real photo" loading="lazy" /></a>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/8a5efd62315bfc5a.webp" alt="जोगी वेदा की बोतल और ब्रांड का मुद्रित उत्पाद पोस्टर" loading="lazy" /></a>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml#ingredients"><img src="/media/hair-oil-18-herbs-bottle-hi.webp" alt="बोतल के चारों ओर 18 जड़ी-बूटियों के नाम और चित्र" width="1152" height="1584" loading="lazy"></a>
+              <a href="/products/jogi-veda-natural-hair-oil-100ml"><img src="/media/hair-oil-18-herbs-hi.webp" alt="जोगी वेदा हेयर ऑयल की सभी 18 जड़ी-बूटियों के नाम और चित्र" loading="lazy" width="1024" height="2004" /></a>
             </div>
             <div class="pcard-dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span><span></span></div>
           </div>
           <div class="pcard-body">
-            <span><span class="badge">Bestseller — 100 ml</span> <span class="badge green">Live</span></span>
+            <span class="shop-category">Hair care · 100 ml</span>
             <h3><a href="/products/jogi-veda-natural-hair-oil-100ml">Jogi Veda Natural Hair Oil — 100 ml</a></h3>
-            <p class="p-detail hi">18 जड़ी-बूटियों के साथ — बाल झड़ना कम करने में सहायक, जड़ों को मजबूत बनाये। Chemical Free, COD Available.</p>
-            <p class="pcard-price"><span id="shopPrice1">{{price1}}</span> <span class="fd-badge">Free Delivery</span></p>
-            <div class="pcard-actions">
-              <button class="btn btn-primary" data-addcart="1 Bottle — 100 ml">Add to Cart</button>
-              <a href="/products/jogi-veda-natural-hair-oil-100ml" class="btn btn-ghost" data-nav="product">प्रोडक्ट देखें</a>
-            </div>
-            <button class="btn btn-order" data-buynow="1 Bottle — 100 ml">Order Now</button>
+            <p class="p-detail">An 18-herb oil for a scalp massage before washing.</p>
+            <p class="pcard-price"><strong id="shopPrice1">{{salePrice1}}</strong> <del>{{mrp1}}</del></p>
+            <div class="pcard-actions"><a href="/products/jogi-veda-natural-hair-oil-100ml" class="btn btn-green">View hair oil</a><button class="btn btn-ghost" data-addcart="1 Bottle — 100 ml">Add to cart</button><button class="btn btn-ghost" data-buynow="1 Bottle — 100 ml">Buy now</button></div>
           </div>
         </article>
 
-        <article class="pcard filter-shop-card" data-filter-card>
-          <a class="pcard-media" href="/products/20-stage-shower-tap-filter"><img src="/media/shower-filter/tap.webp" width="756" height="800" loading="lazy" alt="नल पर लगा क्रोम शावर फ़िल्टर और उसके अंदर की परतें" style="width:100%;aspect-ratio:3/4;object-fit:contain;background:white" /></a>
-          <div class="pcard-body"><span class="badge">Bath care</span>
-          <h3><a href="/products/20-stage-shower-tap-filter">20-Stage Shower &amp; Tap Filter</a></h3>
-          <p class="p-detail">नहाने के पानी के लिए बदलने योग्य कार्ट्रिज। अपने नल की फिटिंग और तीनों पैक देखें।</p>
-          <p class="pcard-price">₹999 से <span class="fd-badge">Free Delivery</span></p>
-          <a class="btn btn-primary" href="/products/20-stage-shower-tap-filter">फ़िल्टर और पैक देखें</a></div>
+        <article class="pcard" data-filter-card lang="en-IN">
+          <a class="pcard-media" href="/products/20-stage-shower-tap-filter"><img src="/media/shower-filter/tap.webp" width="756" height="800" alt="Chrome shower filter attached to a threaded tap, showing the cartridge inside"/></a>
+          <div class="pcard-body"><span class="shop-category">Bath care · New launch</span>
+            <h3><a href="/products/20-stage-shower-tap-filter">20-Stage Shower &amp; Tap Filter</a></h3>
+            <p class="p-detail">A replaceable cartridge for your shower or threaded tap. Fitting kit included.</p>
+            <p class="pcard-price"><small>From</small> <strong>₹999</strong></p>
+            <div class="pcard-actions"><a class="btn btn-green" href="/products/20-stage-shower-tap-filter">View filter &amp; packs</a></div>
+          </div>
         </article>
-
-        <article class="pcard">
-          <div class="pcard-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10M12 10C12 5 8 2 3 2c0 5 4 8 9 8zM12 14c0-5 4-8 9-8 0 5-4 8-9 8z"/></svg><span>जल्द उपलब्ध</span></div>
-        </article>
-
-        <article class="pcard">
-          <div class="pcard-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10M12 10C12 5 8 2 3 2c0 5 4 8 9 8zM12 14c0-5 4-8 9-8 0 5-4 8-9 8z"/></svg><span>जल्द उपलब्ध</span></div>
-        </article>
-
-        <article class="pcard">
-          <div class="pcard-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10M12 10C12 5 8 2 3 2c0 5 4 8 9 8zM12 14c0-5 4-8 9-8 0 5-4 8-9 8z"/></svg><span>जल्द उपलब्ध</span></div>
-        </article>
+        {{moreShopCards}}
       </div>
 
-      <h2 style="margin-top:48px">हेयर ऑयल के पैक की तुलना</h2>
-      <p>{{categoryLinks}} · <a href="/collections/ayurvedic-hair-oil">कौन-सा पैक चुनें?</a></p>
+      <h2 style="margin-top:48px">Compare hair oil packs</h2>
+      <p>{{categoryLinks}} · <a href="/collections/ayurvedic-hair-oil">Which pack should I choose?</a></p>
       <div class="pack-comparison">{{shopPacks}}
       </div>
       <div class="img-frame" style="max-width:864px;margin:32px auto 0"><img src="/media/jogi-veda-hair-oil-100ml-poster.webp" alt="जोगी वेदा नेचुरल हेयर ऑयल की 100 ml बोतल, 18 जड़ी-बूटियों का मिश्रण" width="1536" height="1024" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;object-fit:contain" /></div>

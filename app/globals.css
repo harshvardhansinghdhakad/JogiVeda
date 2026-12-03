@@ -419,3 +419,26 @@ nav.main a[data-nav]{text-align:center}
 @media(max-width:760px){.cms-admin .admin-shell{grid-template-columns:minmax(0,1fr)}.cms-admin .admin-side{position:static;min-height:0}.cms-toolbar{gap:.45rem;flex-wrap:wrap}.cms-toolbar strong{display:none}.cms-admin .admin-main{padding:1rem}.cms-admin .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #view-shop .pcard[hidden]{display:none}
+
+/* The shop uses the same image frame and purchasing row for every live product. */
+#view-shop .shop-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:clamp(18px,3vw,36px);margin-top:1.5rem}
+#view-shop .shop-tools{padding:1rem 0;border-block:1px solid var(--line);gap:1rem}
+#view-shop .shop-tools label{display:grid;gap:.25rem;font-size:.875rem;font-weight:650}
+#view-shop .shop-tools label:first-child{flex:1}
+#view-shop .shop-tools :is(input,select){width:100%;min-width:0;padding:.5rem .8rem;background:var(--cream-card);border:1px solid var(--line);border-radius:8px;font:inherit}
+#view-shop .pcard{min-width:0;border-radius:16px;box-shadow:0 3px 15px #3427100a}
+#view-shop .pcard-media{display:block;flex:none;aspect-ratio:16/10;background:#f2eddf;border-bottom:1px solid var(--line)}
+#view-shop [data-filter-card] .pcard-media{background:white}
+#view-shop .pcard-media .pcard-track,#view-shop .pcard-media a{height:100%}
+#view-shop .pcard-media img{display:block;width:100%;height:100%;aspect-ratio:auto;padding:clamp(12px,2vw,24px);object-fit:contain;background:transparent;mix-blend-mode:multiply}
+#view-shop .pcard-body{padding:clamp(18px,2.2vw,28px);gap:.6rem}
+#view-shop .shop-category{color:var(--green-label);font-size:.875rem;font-weight:700}
+#view-shop .pcard-body h3{font-size:clamp(1.35rem,2.2vw,1.8rem);line-height:1.18}
+#view-shop .pcard-body h3 a{color:var(--green-deep);text-decoration:none}
+#view-shop .pcard-body h3 a:hover{text-decoration:underline}
+#view-shop .pcard-body .p-detail{font-size:1rem;line-height:1.5}
+#view-shop .pcard-price{margin:auto 0 0;padding-top:.45rem}
+#view-shop .pcard-price :is(small,del){font-size:.875rem;color:var(--ink-soft);font-weight:500}
+#view-shop .pcard-actions{margin:.25rem 0 0;gap:.5rem}
+#view-shop .pcard-actions .btn{flex:0 1 auto;min-height:44px;padding:.5rem 1rem}
+@media(max-width:620px){#view-shop .shop-tools{display:grid;grid-template-columns:1fr 1fr}#view-shop .shop-tools label:first-child{grid-column:1/-1}}

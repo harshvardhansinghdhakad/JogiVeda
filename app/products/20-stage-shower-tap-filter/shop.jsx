@@ -3,24 +3,24 @@ import {useEffect,useRef,useState} from 'react';
 import {filterMedia,filterName,filterPacks,filterPath} from '../../../lib/shower-filter';
 
 const slides=[
-  ['tap','नल पर फ़िटिंग','थ्रेड वाले नल पर फ़िल्टर की फ़िटिंग का चित्र'],
-  ['video','असली वीडियो','कार्ट्रिज और हाउसिंग का असली वीडियो'],
-  ['cutaway','अंदर की परतें','हाउसिंग के भीतर फ़िल्टर मीडिया का चित्र'],
-  ['counter','असली फ़िल्टर','क्रोम फ़िल्टर, सफ़ेद कार्ट्रिज और उसका पैकेज'],
-  ['kit','बॉक्स में','फ़िल्टर, वॉशर, टेफ़्लॉन टेप और पैकेज की असली फ़ोटो'],
-  ['chrome','क्रोम फ़िनिश','हाथ में फ़िल्टर बॉडी का असली क्लोज़-अप'],
-  ['cartridge','कार्ट्रिज','खुली हाउसिंग में बदली जा सकने वाली कार्ट्रिज']
+  ['tap','Tap installation','Cutaway illustration of the filter fitted to a threaded tap'],
+  ['video','Product video','Short video of the filter housing and cartridge'],
+  ['cutaway','Filter layers','Cutaway view of the cartridge and filter media'],
+  ['counter','Filter and cartridge','Chrome housing, white cartridge and original packaging'],
+  ['kit','In the box','Filter, washer, thread tape and box'],
+  ['chrome','Chrome finish','Close-up of the chrome filter body in hand'],
+  ['cartridge','Replaceable cartridge','Open housing with the removable cartridge inside']
 ];
 async function api(action,data={}){
   const r=await fetch('/api/store/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const body=await r.json();if(!r.ok)throw Error(body.error||'कृपया दोबारा कोशिश करें।');return body;
+  const body=await r.json();if(!r.ok)throw Error(body.error||'Please try again.');return body;
 }
 let loadingGateway;
 function loadGateway(){
   if(window.Razorpay)return Promise.resolve();
   if(!loadingGateway)loadingGateway=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';
-    script.onload=resolve;script.onerror=()=>{script.remove();loadingGateway=null;reject(Error('पेमेंट विंडो लोड नहीं हुई। दोबारा कोशिश करें।'));};
+    script.onload=resolve;script.onerror=()=>{script.remove();loadingGateway=null;reject(Error('The payment window could not load. Please try again.'));};
     document.head.appendChild(script);
   });
   return loadingGateway;
@@ -33,7 +33,7 @@ function enablePixel(pixel){
   }
   window.fbq('init',pixel);
 }
-export default function FilterShop({pixel,whatsapp}){
+export default function FilterShop({pixel}){
   const [choice,setChoice]=useState('value'), [slide,setSlide]=useState(0), [error,setError]=useState(''), [busy,setBusy]=useState(false);
   const [analytics,setAnalytics]=useState(null);
   const dialog=useRef(null), track=useRef(null), intent=useRef(null), viewed=useRef(false), lock=useRef(false), lastCta=useRef(null);
@@ -79,7 +79,7 @@ export default function FilterShop({pixel,whatsapp}){
       let verifying=false;
       const gateway=new window.Razorpay({key:payment.key,order_id:payment.gateway,amount:payment.amount,currency:'INR',name:'Jogi Veda',
         description:filterName+' · '+pack.name,prefill:{name,contact:mob},theme:{color:'#1e4d2b'},
-        modal:{ondismiss:()=>{if(!verifying)reopen('आपकी जानकारी सेव है। इसी पैक का भुगतान फिर शुरू कर सकते हैं।');}},
+        modal:{ondismiss:()=>{if(!verifying)reopen('Your delivery details are saved. You can retry payment for this pack.');}},
         handler:async result=>{
           verifying=true;
           try{await api('filter-verify',{orderId:lead.orderId,gateway:result.razorpay_order_id,payment:result.razorpay_payment_id,signature:result.razorpay_signature});
@@ -90,26 +90,25 @@ export default function FilterShop({pixel,whatsapp}){
     }catch(err){reopen(err.message);}
   }
   return <>
-    <section className="filter-hero">
-      <div className="filter-gallery"><div className="filter-gallery-track" ref={track} onScroll={e=>setSlide(Math.round(e.currentTarget.scrollLeft/e.currentTarget.clientWidth))}>
+    <div className="grid2">
+      <div className="filter-gallery"><div className="gallery-main filter-gallery-track" ref={track} onScroll={e=>setSlide(Math.round(e.currentTarget.scrollLeft/e.currentTarget.clientWidth))}>
         {slides.map(([key,title,alt],i)=><figure key={key}>{key==='video'&&slide===i?<video src={filterMedia+'demo.mp4'} poster={filterMedia+'video.webp'} preload="metadata" controls autoPlay muted playsInline aria-label={alt}/>:<img src={filterMedia+key+'.webp'} alt={alt} width="640" height="640" loading={i?'lazy':'eager'} fetchPriority={i?'auto':'high'}/>}</figure>)}
-      </div><div className="filter-thumbs" aria-label="उत्पाद की तस्वीरें">{slides.map(([key,title],i)=><button key={key} type="button" aria-label={title} aria-pressed={i===slide} onClick={()=>move(i)}><img src={filterMedia+key+'.webp'} alt="" width="52" height="52"/>{key==='video'&&<b aria-hidden="true">▶</b>}</button>)}</div><p className="gallery-caption" aria-live="polite">{slides[slide]?.[1]}</p></div>
-      <div className="filter-buy"><a className="filter-crumb" href="/collections/all">दुकान</a> <span className="filter-crumb"> / बाथ केयर</span><h1>20-Stage Shower<br/>&amp; Tap Filter</h1><p className="filter-intro">नहाने का पानी पहले छानें। क्रोम फ़िल्टर आपके शावर या थ्रेड वाले नल पर लगता है और रोज़ की स्किन व हेयर केयर का हिस्सा बन जाता है।</p>
-      <fieldset id="packs"><legend>अपना प्रीपेड पैक चुनें</legend>{filterPacks.map(option=><label className="filter-option" key={option.id}><input type="radio" name="pack" checked={choice===option.id} onChange={()=>setChoice(option.id)}/><span><strong>{option.name}</strong><small>{option.contents}</small></span><span className="filter-price">₹{option.price.toLocaleString('en-IN')}<del>₹{option.mrp.toLocaleString('en-IN')}</del></span></label>)}</fieldset>
-      <button className="filter-cta" onClick={openForm}>Order Now · Pay via UPI / Card</button><p className="filter-assurance">Razorpay checkout · मुफ़्त डिलीवरी · 7 दिन रिप्लेसमेंट</p></div>
-    </section>
-    {pixel && analytics===null && <aside className="filter-consent">क्या Meta के साथ विज्ञापन मापन की अनुमति है? <a href="/pages/privacy-policy">पूरी जानकारी</a> <button onClick={()=>consent(true)}>अनुमति दें</button> <button onClick={()=>consent(false)}>अभी नहीं</button></aside>}
-    <a className="filter-whatsapp" href={whatsapp} target="_blank" rel="noreferrer">Tap Fit Check? <strong>WhatsApp</strong></a>
-    <div className="filter-sticky"><span>{pack.name}<strong>₹{pack.price.toLocaleString('en-IN')}</strong></span><button className="filter-cta" onClick={openForm}>Order Now · Pay via UPI</button></div>
-    <dialog className="filter-dialog" ref={dialog} onCancel={e=>{if(busy)e.preventDefault();}} onClose={()=>lastCta.current?.focus({preventScroll:true})}>
-      <div className="filter-dialog-head"><div><p className="filter-label">चरण 1 / 2</p><h2>डिलीवरी का पता</h2></div><button type="button" aria-label="बंद करें" disabled={busy} onClick={()=>dialog.current.close()}>×</button></div>
+      </div><div className="thumbs filter-thumbs" aria-label="Product gallery">{slides.map(([key,title],i)=><button key={key} type="button" className={i===slide?'active':''} aria-label={title} aria-pressed={i===slide} onClick={()=>move(i)}><img src={filterMedia+key+'.webp'} alt="" width="52" height="52"/>{key==='video'&&<b aria-hidden="true">▶</b>}</button>)}</div><p className="small" aria-live="polite">{slides[slide]?.[1]}</p></div>
+      <div className="filter-buy"><p className="small"><a href="/collections/all">Shop</a> / Bath care</p><h1>20-Stage Shower &amp; Tap Filter</h1><p>Fit the chrome housing between your shower arm and shower head, or attach it to a compatible threaded tap. The replaceable cartridge filters your bathing water as it flows.</p>
+      <fieldset id="packs"><legend>Choose your prepaid pack</legend>{filterPacks.map(option=><label className="filter-option" key={option.id}><input type="radio" name="pack" checked={choice===option.id} onChange={()=>setChoice(option.id)}/><span><strong>{option.name}</strong><small>{option.contents}</small></span><span className="filter-price">₹{option.price.toLocaleString('en-IN')}<del>₹{option.mrp.toLocaleString('en-IN')}</del></span></label>)}</fieldset>
+      <button className="btn btn-green btn-block" onClick={openForm}>Order Now · Pay via UPI / Card</button><p className="small">Free delivery · 7-day replacement · Secure Razorpay checkout</p></div>
+    </div>
+    {pixel && analytics===null && <aside className="filter-consent">Allow Meta to measure ad performance? <a href="/pages/privacy-policy">Privacy policy</a> <button onClick={()=>consent(true)}>Allow</button> <button onClick={()=>consent(false)}>Decline</button></aside>}
+    <div className="sticky-cta filter-sticky"><span className="sc-price">{pack.name}<br/><strong>₹{pack.price.toLocaleString('en-IN')}</strong></span><button className="btn btn-green btn-block" onClick={openForm}>Order Now · Pay via UPI</button></div>
+    <dialog className="card filter-dialog" ref={dialog} onCancel={e=>{if(busy)e.preventDefault();}} onClose={()=>lastCta.current?.focus({preventScroll:true})}>
+      <div className="filter-dialog-head"><div><p className="small">Step 1 of 2</p><h2>Delivery details</h2></div><button type="button" aria-label="Close" disabled={busy} onClick={()=>dialog.current.close()}>×</button></div>
       <p><strong>{pack.name} · ₹{pack.price}</strong><br/>{pack.contents}</p>
-      <form onSubmit={checkout}><label>पूरा नाम<input name="name" autoComplete="name" maxLength="120" required/></label>
-      <label>WhatsApp / मोबाइल नंबर<input name="mob" type="tel" inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}" maxLength="10" placeholder="10 अंक" required/></label>
-      <label>पूरा पता<textarea name="addr" autoComplete="street-address" maxLength="600" required/></label>
-      <div className="filter-fields"><label>शहर<input name="city" autoComplete="address-level2" maxLength="100" required/></label><label>पिनकोड<input name="pin" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{6}" maxLength="6" required/></label></div>
-      <label className="filter-check"><input type="checkbox" name="reminder"/>अधूरा भुगतान होने पर WhatsApp रिमाइंडर भेजें।</label>
-      <p className="filter-assurance">अगले चरण से पहले ऑर्डर विवरण सेव होंगे। <a href="/pages/privacy-policy">Privacy policy</a></p>
-      {error&&<p className="filter-error" role="alert">{error}</p>}<button className="filter-cta" disabled={busy}>{busy?'कृपया प्रतीक्षा करें…':'Proceed to Pay via UPI / Card'}</button></form>
+      <form onSubmit={checkout}><label>Full name<input name="name" autoComplete="name" maxLength="120" required/></label>
+      <label>WhatsApp or mobile number<input name="mob" type="tel" inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}" maxLength="10" placeholder="10 digits" required/></label>
+      <label>Street address<textarea name="addr" autoComplete="street-address" maxLength="600" required/></label>
+      <div className="filter-fields"><label>City<input name="city" autoComplete="address-level2" maxLength="100" required/></label><label>PIN code<input name="pin" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{6}" maxLength="6" required/></label></div>
+      <label className="filter-check"><input type="checkbox" name="reminder"/>Send me a WhatsApp reminder if I leave before paying.</label>
+      <p className="small">We save your delivery details before opening the payment window. <a href="/pages/privacy-policy">Privacy policy</a></p>
+      {error&&<p className="filter-error" role="alert">{error}</p>}<button className="btn btn-green btn-block" disabled={busy}>{busy?'Please wait…':'Proceed to Pay via UPI / Card'}</button></form>
     </dialog></>;
 }

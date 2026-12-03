@@ -1,4 +1,6 @@
-import {filterPacks,filterPath,filterName} from '../../lib/shower-filter';
+import FilterDetails from '../products/20-stage-shower-tap-filter/details';
+import FilterReceipt from '../products/20-stage-shower-tap-filter/receipt';
+import {filterPacks,filterPath,filterName,filterFitMessage,filterMedia} from '../../lib/shower-filter';
 import {cache} from 'react';
 import {publicCms,contentBlocks,siteMarkup} from '../../lib/cms';
 import {formatPrices} from '../../lib/pricing';
@@ -32,16 +34,16 @@ export async function generateMetadata({params,searchParams}){
  const base=origin(), primary=(await catalog())[0];
  const product=p.product || (p.id==='product'?primary:null);
  const detail=['item','product'].includes(p.id);
- const privatePage=!!preview||['account','admin'].includes(p.id)||p.id.startsWith('landing-')||(['product','hair-oil','hair-oil-en'].includes(p.id)&&primary.status!=='Live');
+ const privatePage=!!preview||['account','admin','filter-receipt'].includes(p.id)||p.id.startsWith('landing-')||(['product','hair-oil','hair-oil-en'].includes(p.id)&&primary.status!=='Live');
  const rawTitle=cms.page.title||(detail && product.guide.seoTitle)||p.title;
  const title=p.product && !/Jogi Veda|जोगी वेदा/i.test(rawTitle)?rawTitle+' | Jogi Veda':rawTitle;
  const description=formatPrices(cms.page.description||(detail && product.guide.seoDescription)||p.description,product||primary);
- const image=new URL(cms.page.shareImage||product?.img || (['home','shop','hair-oil','hair-oil-en'].includes(p.id)?primary.img:null) || brand.image,base).href;
+ const image=new URL(cms.page.shareImage||p.image||product?.img || (['home','shop','hair-oil','hair-oil-en'].includes(p.id)?primary.img:null) || brand.image,base).href;
  const url=base+p.url;
  return {metadataBase:new URL(base),title,description,
    ...(p.id==='home'?{verification:{google:process.env.GOOGLE_SITE_VERIFICATION,other:process.env.BING_SITE_VERIFICATION?{'msvalidate.01':process.env.BING_SITE_VERIFICATION}:undefined}}:{}),alternates:{canonical:url,...(['hair-oil','hair-oil-en'].includes(p.id)?{languages:{'hi-IN':base+routes['hair-oil'],'en-IN':base+routes['hair-oil-en']}}:{})},
    robots:privatePage?{index:false,follow:false}:{index:true,follow:true,googleBot:{index:true,follow:true,'max-image-preview':'large','max-snippet':-1}},
-   openGraph:{type:p.id.endsWith('-guide')?'article':'website',locale:['hair-oil-en','admin'].includes(p.id)?'en_IN':'hi_IN',title,description,url,images:[image],siteName:'Jogi Veda'},
+   openGraph:{type:p.id.endsWith('-guide')?'article':'website',locale:p.lang==='en-IN'||['hair-oil-en','admin'].includes(p.id)?'en_IN':'hi_IN',title,description,url,images:[image],siteName:'Jogi Veda'},
    twitter:{card:'summary_large_image',title,description,images:[image]}};
 
 }
@@ -56,7 +58,9 @@ export default async function Store({params,searchParams}){
  if(cms.page.description)p.description=cms.page.description;
  p.pack=['product','item'].includes(p.id) && typeof requestedPack==='string' && /^(?:[1-9]|10)$/.test(requestedPack) ? Number(requestedPack) : (p.id==='product'&&requestedPack===undefined?3:1);
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
- const state={...(p.id==='shop'?{filterPacks}:{}),contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
+ const isFilter=['shower-filter','filter-receipt'].includes(p.id);
+ const announcement=isFilter||p.id==='shop'?'New Launch — '+filterName+' | From ₹'+filterPacks[0].price+' | Free Delivery':undefined;
+ const state={...(isFilter?{supportMessage:filterFitMessage}:{}),...(p.id==='shop'?{filterPacks}:{}),contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
  if(admin) state.imageUploads = Boolean(productImages());
  if(p.id==='item') p.product.reviews=await productReviews(p.product.id);
  let body=p.id==='category'?categoryBody(p):p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id,cms);
@@ -70,10 +74,11 @@ export default async function Store({params,searchParams}){
  if(p.id==='ingredients')body=glossaryProducts(body,all);
  if(p.id==='shop')body=renderShop(body,all);
  if(p.id==='product')body=oilBody(body,{...primary,reviews:await productReviews(primary.id)});
- let header=fragment('header').replace('data-nav="'+p.id+'">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>','class="active" data-nav="'+p.id+'" aria-current="page">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>');
+ let header=fragment('header',cms,{filter:isFilter,shop:p.id==='shop'}).replace('data-nav="'+p.id+'">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>','class="active" data-nav="'+p.id+'" aria-current="page">'+({home:'Home',shop:'Shop','hair-oil':'Hair Oil',about:'About Us',faq:'FAQ',ingredients:'Ingredients',howto:'How to Use'}[p.id]??'')+'</a>');
  const schema=[];
  const base=origin(), url=base+p.url;
  const entity=(type,fields)=>({'@context':'https://schema.org','@type':type,...fields});
+ if(p.id==='shower-filter')schema.push(entity('Product',{name:filterName,description:p.description,image:[base+filterMedia+'tap.webp',base+filterMedia+'counter.webp'],offers:filterPacks.map(offer=>({'@type':'Offer',name:offer.name,price:offer.price,priceCurrency:'INR',url:url+'?pack='+offer.id}))}));
  const organization=base+'/#organization';
  if(['home','about','contact'].includes(p.id))schema.push({...brand.org,email:cms.site.email,telephone:cms.site.phone,contactPoint:{...brand.org.contactPoint,email:cms.site.email,telephone:cms.site.phone},address:cms.site.address===brand.location?brand.org.address:{'@type':'PostalAddress',name:cms.site.address,addressCountry:'IN'},sameAs:[cms.site.instagram,cms.site.youtube,cms.site.facebook],'@id':organization,url:base+'/',logo:base+brand.org.logo});
  if(p.id==='home')schema.push(entity('WebSite',{'@id':base+'/#website',url:base+'/',name:'Jogi Veda',alternateName:'जोगी वेदा',inLanguage:'hi-IN',publisher:{'@id':organization}}));
@@ -111,7 +116,7 @@ export default async function Store({params,searchParams}){
  if(['product','ingredients'].includes(p.id))schema.push(entity('ItemList',{name:'जोगी वेदा हेयर ऑयल की सामग्री',numberOfItems:herbs.length,itemListElement:herbs.map(({hi,en,description},i)=>({'@type':'ListItem',position:i+1,name:hi+' · '+en,description}))}));
  if(p.id==='howto'||(p.id==='product'&&!primary.guide.directions))schema.push(entity('HowTo',{name:'जोगी वेदा हेयर ऑयल लगाने की विधि',inLanguage:'hi-IN',step:oilSteps.map(({name,text})=>({'@type':'HowToStep',name,text}))}));
  if(['product','faq'].includes(p.id))schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:cms.faq.filter(row=>(p.id==='faq'||row.product)&&!row.answer.includes('[FILL')).map(({question:name,answer:text})=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:formatPrices(text,primary)}}))});
- const markup=(html,values={})=>siteMarkup(contentBlocks(applyContent(html,s,primary,p.pack),Object.fromEntries(Object.entries(values).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,formatPrices(v,primary)]))),cms.site);
- return <><div className={landing?'landing-mode':undefined}>{!landing&&<Raw html={markup(header)}/>}<main id="app" lang={p.id==='hair-oil-en'?'en-IN':undefined}><Raw html={markup(body,cms.page)}/></main>{landing?<footer className="wrap small"><p dangerouslySetInnerHTML={{__html:licenceFooter}}/></footer>:<Raw html={markup(fragment('footer'))}/>}<Raw html={markup(fragment('dialogs'))}/></div>{schema.map((v,i)=><script key={i} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJSON(v)}}/>)}<script type="application/json" id="store-state" dangerouslySetInnerHTML={{__html:safeJSON(state)}}/><Client admin={admin}/></>;
+ const markup=(html,values={})=>siteMarkup(contentBlocks(applyContent(html,s,primary,p.pack,announcement),Object.fromEntries(Object.entries(values).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,formatPrices(v,primary)]))),cms.site);
+ return <><div className={landing?'landing-mode':undefined}>{!landing&&<Raw html={markup(header)}/>}<main id="app" lang={p.lang||(p.id==='hair-oil-en'?'en-IN':undefined)}>{p.id==='shower-filter'?<FilterDetails/>:p.id==='filter-receipt'?<FilterReceipt order={query.order}/>:<Raw html={markup(body,cms.page)}/>}</main>{landing?<footer className="wrap small"><p dangerouslySetInnerHTML={{__html:licenceFooter}}/></footer>:<Raw html={markup(fragment('footer'))}/>}<Raw html={markup(fragment('dialogs',cms,{filter:isFilter}))}/></div>{schema.map((v,i)=><script key={i} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJSON(v)}}/>)}<script type="application/json" id="store-state" dangerouslySetInnerHTML={{__html:safeJSON(state)}}/><Client admin={admin}/></>;
 }
 

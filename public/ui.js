@@ -10,7 +10,7 @@ function selectedPack(){
 }
 function openCart(){ document.getElementById("cartDrawer").classList.add("open"); }
 function closeCart(){ document.getElementById("cartDrawer").classList.remove("open"); }
-function waMsg(){ window.open("https://wa.me/"+state.contactPhone+"?text=Namaste%2C%20mujhe%20Jogi%20Veda%20Hair%20Oil%20ke%20baare%20me%20jaanna%20hai.", "_blank", "noopener"); }
+function waMsg(){ window.open("https://wa.me/"+state.contactPhone+"?text="+encodeURIComponent(state.supportMessage || "Namaste, mujhe Jogi Veda Hair Oil ke baare me jaanna hai."), "_blank", "noopener"); }
 function isLandingView(v){ return v.indexOf("landing-") === 0; }
 /* Global click delegation for nav + actions */
 document.addEventListener("click", function(e){

@@ -20,7 +20,7 @@ const passOK=p=>typeof p==='string'&&p.length>=8&&p.length<=128&&/\d/.test(p);
 const cleanText=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
 async function gateway(route,keys,data){
  const response=await fetch('https://api.razorpay.com/v1/'+route,{method:data?'POST':'GET',headers:{Authorization:'Basic '+Buffer.from(keys.key+':'+keys.secret).toString('base64'),'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined,cache:'no-store'});
- check(response.ok,'Razorpay se confirmation nahi mila. Dobara koshish karein.',502);return response.json();
+ check(response.ok,'Razorpay could not confirm the request. Please try again.',502);return response.json();
 }
 async function run(action,b,req){
  const s=await settings();
@@ -40,7 +40,7 @@ async function run(action,b,req){
     let row=await ownedFilterOrder(uid,b.orderId);
     if(row.state==='PAID')return {paid:true};
     const keys=await paymentKeys(s);
-    check(keys,'Details save ho gayi hain. Online payment abhi available nahi hai.',503);
+    check(keys,'Your details are saved. Online payment is currently unavailable.',503);
     if(!row.gateway){
       const order=await gateway('orders',keys,{amount:row.amount*100,currency:'INR',receipt:'JVF'+row.id});
       await executeSql('UPDATE filter_orders SET gateway=? WHERE id=? AND gateway IS NULL',order.id,row.id);
@@ -53,7 +53,7 @@ async function run(action,b,req){
     check(keys && row.gateway && row.gateway===b.gateway && /^pay_\w+$/.test(b.payment),'Payment order invalid.');
     check(same(createHmac('sha256',keys.secret).update(row.gateway+'|'+b.payment).digest('hex'),b.signature),'Payment signature invalid.',403);
     const p=await gateway('payments/'+b.payment,keys);
-    check(p.status==='captured' && p.order_id===row.gateway && p.currency==='INR' && p.id===b.payment,'Payment confirmation pending hai.',409);
+    check(p.status==='captured' && p.order_id===row.gateway && p.currency==='INR' && p.id===b.payment,'Your payment is awaiting confirmation.',409);
     await markFilterPaid(row.gateway,p.id,p.amount);
     return {paid:true};
   }
@@ -243,6 +243,6 @@ export async function POST(req,{params}){
     const reason={401:'invalid',429:'rate',503:'unavailable'}[e.status];
     return Response.redirect(new URL('/admin?login='+reason,origin(req.url)),303);
   }
-  if(!e.status)console.error('Store request failed',e.name,e.code||'');return Response.json({error:e.status?e.message:'Request complete nahi hua. Dobara koshish karein.'},{status:e.status||500});}
+  if(!e.status)console.error('Store request failed',e.name,e.code||'');return Response.json({error:e.status?e.message:action.startsWith('filter-')?'Your request could not be completed. Please try again.':'Request complete nahi hua. Dobara koshish karein.'},{status:e.status||500});}
 }
 

@@ -126,7 +126,7 @@ function startStore(){
     const match=p&&[p.name,p.ingredients,p.pack].join(' ').toLowerCase().includes(query)&&p.offers.some(o=>(!pack||o.pack===pack)&&(!limit||o.price<=Number(limit)));
     card.hidden=p?!match:Boolean(query||pack||limit);if(match)count++;
    }
-   byId('shopMatches').textContent=query||pack||limit?(count?count+' उत्पाद मिले।':'कोई उत्पाद नहीं मिला।'):'';
+   byId('shopMatches').textContent=query||pack||limit?(count?count+' product'+(count===1?'':'s')+' found.':'No matching products.'):'';
   }
   for(const id of ['shopSearch','shopPack','shopMax'])byId(id).addEventListener('input',filterShop);
  }
@@ -149,27 +149,5 @@ function startStore(){
  bind('addressForm','submit',async()=>{const r=await api('address',{delivery:{name:state.user.name,mob:cleanMobile(value('addrMobile')),addr:value('addrText'),city:value('addrCity'),pin:value('addrPin')}});state.user=r.user;renderAccount();byId('addressForm').reset();showToast('Address save ho gaya.');},'addrErr');
  document.addEventListener('click',async e=>{const el=e.target.closest('[data-deladdr]');if(!el)return;try{const a=state.user.addresses[Number(el.dataset.deladdr)];const r=await api('remove-address',{id:a.id});state.user=r.user;renderAccount();}catch(err){showToast(err.message);}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){pendingAfterLogin=null;closeAuth();closeCart();closeDeliveryCheckout();byId('mobileMenu')?.classList.remove('open');}});
- if(currentView==='shop')enableCatalogTools();
  if(state.admin)startAdmin();
-}
-
-
-function enableCatalogTools(){
- const search=document.querySelector('.shop-tools input:not(:disabled)');
- if(!search)return;
- const [category,sort]=document.querySelectorAll('.shop-tools select');
- const grid=document.querySelector('.shop-grid');
- const cards=[...grid.children];
- category.add(new Option('Available products','live'));category.add(new Option('Coming Soon','soon'));
- sort.add(new Option('Price — Low to High','asc'));sort.add(new Option('Price — High to Low','desc'));
- function apply(){
-  const matching=cards.map((el,i)=>{const id=Number(el.querySelector('[data-addcart]')?.dataset.addcart?.replace('item-',''))||1;
-   const live=!!el.querySelector('[data-addcart]');const price=state.products.find(p=>p.id===id)?.offers[0].price||0;
-   el.hidden=!el.innerText.toLowerCase().includes(search.value.trim().toLowerCase())||(category.value==='live'&&!live)||(category.value==='soon'&&live);
-   return {el,i,price:live?price:Infinity};
-  });
-  matching.sort((a,b)=>sort.value==='asc'?a.price-b.price:sort.value==='desc'?b.price-a.price:a.i-b.i);
-  matching.forEach(x=>grid.append(x.el));
- }
- search.addEventListener('input',apply);sort.addEventListener('change',apply);category.addEventListener('change',apply);
 }
