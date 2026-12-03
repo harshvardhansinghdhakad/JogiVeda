@@ -1,3 +1,4 @@
+import {filterPacks,filterPath,filterName} from '../../lib/shower-filter';
 import {cache} from 'react';
 import {publicCms,contentBlocks,siteMarkup} from '../../lib/cms';
 import {formatPrices} from '../../lib/pricing';
@@ -55,7 +56,7 @@ export default async function Store({params,searchParams}){
  if(cms.page.description)p.description=cms.page.description;
  p.pack=['product','item'].includes(p.id) && typeof requestedPack==='string' && /^(?:[1-9]|10)$/.test(requestedPack) ? Number(requestedPack) : (p.id==='product'&&requestedPack===undefined?3:1);
  const products=all.filter(x=>admin||x.id===1||x.status==='Live');
- const state={contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
+ const state={...(p.id==='shop'?{filterPacks}:{}),contactPhone:cms.site.phone.replace(/\D/g,''),view:p.id,routes,settings:s,products,user:await userInfo(uid),orders:admin?await listOrders():uid?await listOrders(uid):[],users:admin?await adminUsers():[],admin,online:!!(await paymentKeys(s)),google:s.googleLogin};
  if(admin) state.imageUploads = Boolean(productImages());
  if(p.id==='item') p.product.reviews=await productReviews(p.product.id);
  let body=p.id==='category'?categoryBody(p):p.product?itemBody(p):fragment(p.id==='admin'&&!admin?'admin-gate':'pages/'+p.id,cms);
@@ -78,7 +79,7 @@ export default async function Store({params,searchParams}){
  if(p.id==='home')schema.push(entity('WebSite',{'@id':base+'/#website',url:base+'/',name:'Jogi Veda',alternateName:'जोगी वेदा',inLanguage:'hi-IN',publisher:{'@id':organization}}));
  if(['category','shop','hair-oil','hair-oil-en'].includes(p.id)){
    const listed=p.members||all.filter(x=>x.status==='Live'&&(p.id==='shop'||x.id===1));
-   schema.push(entity('CollectionPage',{name:p.title,url,mainEntity:{'@type':'ItemList',itemListElement:listed.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.name,url:base+productPath(x)}))}}));
+   schema.push(entity('CollectionPage',{name:p.title,url,mainEntity:{'@type':'ItemList',itemListElement:listed.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.name,url:base+productPath(x)})).concat(p.id==='shop'?[{'@type':'ListItem',position:listed.length+1,name:filterName,url:base+filterPath}]:[])}}));
  }
  if(['product','item'].includes(p.id)){
    const product=p.product||primary;

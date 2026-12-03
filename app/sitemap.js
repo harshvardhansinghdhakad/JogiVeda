@@ -1,3 +1,4 @@
+import {filterPath,filterMedia} from '../lib/shower-filter';
 import {publicCms,defaultGallery} from '../lib/cms';
 import routes from '../content/routes.json';
 import { catalog, cmsRecords, origin } from '../lib/store';
@@ -12,7 +13,8 @@ export default async function sitemap() {
   const cms=await publicCms(routes.ingredients);
   const gallery=(cms.gallery||defaultGallery).map(item=>new URL(item.url,base).href);
   for(const path of [routes.ingredients,routes.product])images.set(path,[...new Set([images.get(path),...gallery].filter(Boolean))]);
-  const paths=searchPaths(products);
+  const paths=[...searchPaths(products),filterPath];
+  images.set(filterPath,base+filterMedia+'tap.webp');
   const records=await cmsRecords(paths);
   const policies=new Set([routes['return-policy'],routes['shipping-policy'],routes['privacy-policy'],routes['terms-of-service']]);
   return paths.map(path => ({

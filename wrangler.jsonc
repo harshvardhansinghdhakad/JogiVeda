@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "jogiveda",
-  "main": ".open-next/worker.js",
+  "main": "filter-worker.js",
+  "triggers": {"crons":["* * * * *"]},
   "workers_dev": true,
   "keep_vars": true,
   "vars": {

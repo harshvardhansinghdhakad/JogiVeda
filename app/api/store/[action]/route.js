@@ -1,3 +1,6 @@
+import {captureFilterLead, ownedFilterOrder, markFilterPaid} from '../../../../lib/filter-orders';
+import {sendMeta} from '../../../../lib/filter-meta';
+import {run as executeSql} from '../../../../lib/store';
 import {categories} from '../../../../lib/search-catalog';
 import {validOtp} from '../../../../lib/totp';
 import { randomBytes, createHmac } from 'node:crypto';
@@ -27,6 +30,46 @@ async function run(action,b,req){
    if(email)await rate(action+':'+email);
  }
  switch(action){
+  case 'filter-lead': {
+    const uid=await checkoutOwner();
+    await rate('filter-lead:'+uid,24);
+    return captureFilterLead(uid,b,req);
+  }
+  case 'filter-pay': {
+    const uid=await checkoutOwner();
+    let row=await ownedFilterOrder(uid,b.orderId);
+    if(row.state==='PAID')return {paid:true};
+    const keys=await paymentKeys(s);
+    check(keys,'Details save ho gayi hain. Online payment abhi available nahi hai.',503);
+    if(!row.gateway){
+      const order=await gateway('orders',keys,{amount:row.amount*100,currency:'INR',receipt:'JVF'+row.id});
+      await executeSql('UPDATE filter_orders SET gateway=? WHERE id=? AND gateway IS NULL',order.id,row.id);
+      row=await ownedFilterOrder(uid,b.orderId);
+    }
+    return {key:keys.key,gateway:row.gateway,amount:row.amount*100};
+  }
+  case 'filter-verify': {
+    const row=await ownedFilterOrder(await checkoutOwner(),b.orderId), keys=await paymentKeys(s);
+    check(keys && row.gateway && row.gateway===b.gateway && /^pay_\w+$/.test(b.payment),'Payment order invalid.');
+    check(same(createHmac('sha256',keys.secret).update(row.gateway+'|'+b.payment).digest('hex'),b.signature),'Payment signature invalid.',403);
+    const p=await gateway('payments/'+b.payment,keys);
+    check(p.status==='captured' && p.order_id===row.gateway && p.currency==='INR' && p.id===b.payment,'Payment confirmation pending hai.',409);
+    await markFilterPaid(row.gateway,p.id,p.amount);
+    return {paid:true};
+  }
+  case 'filter-event': {
+    check(['PageView','ViewContent','Lead','InitiateCheckout'].includes(b.event) && b.consent===true,'Invalid event.');
+    await rate('filter-event:'+(req.headers.get('cf-connecting-ip')||'local'),100);
+    const user={client_user_agent:req.headers.get('user-agent')||'',client_ip_address:req.headers.get('cf-connecting-ip')||undefined};
+    let id=b.id, value;
+    if(['Lead','InitiateCheckout'].includes(b.event)){
+      const row=await ownedFilterOrder(await checkoutOwner(),b.orderId);
+      check(row.analytics && (b.event==='Lead'||row.gateway),'Invalid order event.');
+      id=b.event+'-JVF'+row.id; value=row.amount;
+    }else check(typeof id==='string' && /^[a-zA-Z0-9-]{20,80}$/.test(id),'Invalid event ID.');
+    await sendMeta(process.env,b.event,id,user,value);
+    return {};
+  }
   case 'start-guest':{
    if(await identity('user')||await identity('guest'))return {};
    await rate('guest:'+ (req.headers.get('cf-connecting-ip')||req.headers.get('x-real-ip')||'local'),30);
@@ -107,7 +150,9 @@ async function run(action,b,req){
  switch(action){
   case 'status':{
     check(statuses.includes(b.status),'Select a valid status.');
-    const r=await updateOrderStatus(Number(b.id),b.status);
+    const r=/^JVF[1-9]\d*$/.test(b.id)
+      ? await executeSql("UPDATE filter_orders SET fulfillment=? WHERE id=? AND state='PAID' AND ?<>'COD Collected'",b.status,Number(b.id.slice(3)),b.status)
+      : await updateOrderStatus(Number(b.id),b.status);
     check(r.changes,'Order status cannot be changed.',409);break;
   }
   case 'list-reviews':

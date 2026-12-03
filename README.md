@@ -63,3 +63,8 @@ Use a Node server with a persistent local volume for DATA_DIR (default **./data*
 
 Each request renders only the requested page. Public content fragments are under **content/pages**, shared chrome in **content**, source styles in **app/globals.css**, and the 13 original deduplicated images under **public/media**. Sessions, orders, catalog and admin settings live on the server. A customer's browser stores the cart and checkout retry identifier. The sample orders and simulated logins from the prototype are excluded.
 
+
+### Shower filter
+The shop links to `/products/20-stage-shower-tap-filter`. Apply migration 0006 before publishing. Filter orders use a JVF reference in the existing orders dashboard. Customer details are persisted before any gateway request. The callback and signed webhook verify the captured INR payment.
+
+Optional ad measurement uses Worker variables META_PIXEL_ID, META_GRAPH_VERSION (the Graph API version in your Meta app) and secret META_CAPI_TOKEN. WhatsApp uses WHATSAPP_PHONE_ID, secret WHATSAPP_TOKEN, the same Graph version, WHATSAPP_TEMPLATE_LANGUAGE and the approved WHATSAPP_CONFIRMATION_TEMPLATE and WHATSAPP_REMINDER_TEMPLATE. Both templates accept order reference and INR amount as their two body parameters. A scheduled Worker delivers paid confirmations and eligible opt-in reminders after 15 minutes. Without service configuration these messages are not sent. Use a test payment and provider test recipients when verifying integrations.

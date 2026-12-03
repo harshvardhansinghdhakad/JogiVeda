@@ -95,3 +95,28 @@ test('Owner sessions follow the active email and password, including legacy hash
  process.env.ADMIN_TOTP_SECRET='fixture-new-authenticator';
  assert.equal(await session(withNewPassword,'admin'),undefined);
 });
+
+test('filter lead precedes payment, survives a retry and settles once for the selected amount',async()=>{
+  const {captureFilterLead,ownedFilterOrder,markFilterPaid}=await import('../lib/filter-orders.js');
+  const uid=Number(db().prepare('INSERT INTO users(email,name) VALUES(?,?)').run('filter@example.test','Buyer').lastInsertRowid);
+  const form={nonce:'filter-checkout-retry-001',pack:'value',amount:1,analytics:true,reminder:true,
+    delivery:{name:'Buyer',addr:'Test lane',city:'Indore',pin:'452010',mob:'9876501234'}};
+  const request=new Request('https://example.test');
+  const lead=await captureFilterLead(uid,form,request);
+  assert.equal(lead.amount,1399);
+  assert.deepEqual(await captureFilterLead(uid,form,request),lead);
+  await assert.rejects(captureFilterLead(uid,{...form,pack:'family'},request));
+  await assert.rejects(captureFilterLead(uid,{...form,delivery:{...form.delivery,pin:'123'}},request));
+  await assert.rejects(ownedFilterOrder(uid+1000,lead.orderId));
+  const row=await ownedFilterOrder(uid,lead.orderId);
+  const jobs=()=>db().prepare('SELECT kind,due FROM filter_jobs WHERE order_id=? ORDER BY kind').all(row.id);
+  assert.equal(row.state,'PENDING_PAYMENT');
+  assert.equal(jobs()[0].due,row.created+900000);
+  db().prepare('UPDATE filter_orders SET gateway=? WHERE id=?').run('order_testfilter',row.id);
+  await assert.rejects(markFilterPaid('order_testfilter','pay_testfilter',99900));
+  assert.ok(await markFilterPaid('order_testfilter','pay_testfilter',139900));
+  assert.ok(await markFilterPaid('order_testfilter','pay_testfilter',139900));
+  await assert.rejects(markFilterPaid('order_testfilter','pay_mismatch',139900));
+  assert.deepEqual(jobs().map(j=>j.kind),['confirmation','purchase']);
+  assert.equal((await listOrders(uid)).find(o=>o.id===lead.orderId).payment,'Razorpay Paid');
+});

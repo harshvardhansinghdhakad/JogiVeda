@@ -189,7 +189,7 @@ function startAdmin(){
     showToast('Photo saved.');
     return;
    }
-   if(el.matches('.adm-status'))await adminUpdate('status',{id:Number(el.dataset.oid.slice(2)),status:el.value});
+   if(el.matches('.adm-status'))await adminUpdate('status',{id:el.dataset.oid.startsWith('JVF')?el.dataset.oid:Number(el.dataset.oid.slice(2)),status:el.value});
    if(el.matches('[data-prod]')){
     const idx=Number(el.dataset.prod);
     await adminUpdate('product',{id:state.products[idx].id,field:el.dataset.field,value:el.value},true);

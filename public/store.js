@@ -115,6 +115,11 @@ function startStore(){
    const query=byId('shopSearch').value.trim().toLowerCase(),pack=Number(byId('shopPack').value),limit=byId('shopMax').value;
    let count=0;
    for(const card of grid.querySelectorAll('article.pcard')){
+    if(card.hasAttribute('data-filter-card')){
+      const match=(card.textContent+' shower tap filter bathroom skin water hard water cartridge शावर फिल्टर').toLowerCase().includes(query) &&
+        state.filterPacks.some((offer,index)=>(!pack||pack===index+1)&&(!limit||offer.price<=Number(limit)));
+      card.hidden=!match;if(match)count++;continue;
+    }
     const link=card.querySelector('a[href^="/products/"]');
     const id=Number(card.dataset.shopId||link?.getAttribute('href').match(/item-(\d+)/)?.[1]||1);
     const p=link&&state.products.find(p=>p.id===id&&p.status==='Live');
